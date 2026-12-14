@@ -1,0 +1,10 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const env={scenarios:{summit:{validate:s=>Number.isFinite(s.savedAt)&&[1,3,4].includes(s.hiker)},river:{validate:s=>Number.isFinite(s.savedAt)}}};vm.createContext(env);vm.runInContext(fs.readFileSync('./save-transfer.js','utf8'),env);
+const a={scenario:'summit',hiker:4,savedAt:10},b={scenario:'river',savedAt:20};
+const exported=JSON.stringify({format:'camin-saved-games',version:1,saves:[a,b]});
+const parsed=env.parseTransferredSaves(exported);assert.equal(parsed.saves.length,2);
+const merged=env.mergeTransferredSaves([a],[{savedAt:10,hiker:4,scenario:'summit'},b,b]);assert.equal(merged.added,1);assert.equal(merged.saves.length,2);assert.equal(merged.saves[0].scenario,'river');assert.equal(a.savedAt,10);
+assert.equal(env.mergeTransferredSaves(merged.saves,parsed.saves).added,0);
+for(const value of ['not json','{}',JSON.stringify({format:'camin-saved-games',version:2,saves:[a]}),JSON.stringify({format:'camin-saved-games',version:1,saves:[{scenario:'summit',hiker:9,savedAt:10}]})])assert.throws(()=>env.parseTransferredSaves(value));
+assert.equal(env.parseTransferredSaves(JSON.stringify({format:'camin-saved-games',version:1,saves:[a,{scenario:'unknown'}]})).skipped,1);
+console.log('PASS: exported saves round-trip; merge preserves current saves, deduplicates reordered entries and rejects invalid files');

@@ -1,0 +1,33 @@
+CAMÍN · Condiciones de uso no comercial · Versión 1
+© 2026 Becerrín Producciones
+
+1. Permiso. En la medida de los derechos que le corresponden, Becerrín
+Producciones permite gratuitamente a cualquier persona descargar, ejecutar,
+estudiar, copiar y modificar el código y los recursos de ejemplo de este
+repositorio, crear obras derivadas y compartirlos, con o sin modificaciones,
+por cualquier medio, para fines no comerciales y con las condiciones siguientes.
+
+2. Atribución. Conserva los avisos de autoría y este texto en las copias
+que distribuyas. En los créditos o la documentación visible de tu versión,
+incluye «Basado en CAMÍN, de Becerrín Producciones» y el enlace al proyecto
+https://github.com/manuasturias/CAMIN-OpenSource.
+
+3. Versiones modificadas. Identifica los cambios realizados y presenta
+tu adaptación claramente como «versión no oficial». No sugieras que
+Becerrín Producciones la ha publicado, patrocinado o aprobado.
+
+4. Uso comercial. La venta, la distribución de pago, el acceso por suscripción,
+la monetización mediante anuncios y otros usos dirigidos a obtener una
+ventaja comercial o una remuneración requieren autorización previa y expresa
+de Becerrín Producciones. Las copias distribuidas deben mantener estas
+condiciones para los materiales de CAMÍN.
+
+5. Alcance. Este permiso se limita a los materiales propios de esta edición.
+No concede derechos independientes sobre el título, las marcas, los personajes,
+la identidad, imagen o voz de personas, ni sobre la película, fotografías,
+música, textos literarios u otros materiales de terceros. Respeta los derechos
+de sus titulares y obtén los permisos que correspondan para tu adaptación.
+
+6. El material se ofrece tal cual, sin garantías en la medida permitida por
+la ley. Estos términos no limitan los derechos que te reconozca la ley
+con independencia de esta autorización.

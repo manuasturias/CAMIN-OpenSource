@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "CAMÍN · Desarrollo no oficial",
+  "short_name": "CAMÍN Dev",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#101720",
+  "theme_color": "#131c25",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

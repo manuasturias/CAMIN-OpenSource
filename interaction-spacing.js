@@ -12,3 +12,9 @@ function interactionStandPoint(spot,spots,playerX,minX,maxX,minY,maxY){
  }
  return points.sort((a,b)=>a.score-b.score)[0];
 }
+
+// Allow close interactions even when a small sprite was missed by a touch.
+function nearbyMapSpot(spots,x,y,reach=23){
+ return spots.map(spot=>({spot,d:Math.hypot(spot.x-x,spot.y-y)}))
+  .filter(item=>item.d<reach).sort((a,b)=>a.d-b.d)[0]?.spot??null;
+}

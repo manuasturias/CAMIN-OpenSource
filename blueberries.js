@@ -5,7 +5,7 @@ const blueberryFallTime=1700;
 const blueberryTrayColors=['#e1c499','#c9d48c','#b7d9d9','#e6a8a1','#cab1e6'];
 let blueberryRun;
 
-function showBlueberryTrail(){
+function showBlueberryTrail(){globalThis.musicCue?.('berries');
  const duration=6000;
  specialScene('Jose','Como me apetecerían ahora unos arándanos.',time=>{
   if(time>=duration){drawBlueberryArrival();return}
@@ -54,11 +54,11 @@ function showBlueberryClock(time=trailSavePoints.blueberryVictory.time){
  clock.className='place';clock.textContent=time;
  app.querySelector('.story-scene').append(clock);
 }
-function showBlueberryVendor(){
+function showBlueberryVendor(){globalThis.musicCue?.('berries');
  specialScene('Granjero','Lo siento, gente, acabo de vender mi última tarrina de arándanos. Pero podéis recolectarlos vosotros mismos, os haré un buen precio.',drawBlueberryVendor,[['RECOLECTAR ARÁNDANOS',showBlueberryInstructions]]);
  showBlueberryClock();
 }
-function showBlueberryInstructions(){
+function showBlueberryInstructions(){globalThis.musicCue?.('berries');
  specialScene('Granjero','Desliza la tarrina a derecha e izquierda para recolectar los arándanos. Cuidado con las arañas que caen, si te pican tres veces mueres.',drawBlueberryVendor,[['RECOLECTAR ARÁNDANOS',startBlueberryPicking]]);
  showBlueberryClock();
 }
@@ -238,7 +238,7 @@ function showBlueberryFailure(copy){
   rect(0,0,200,138,'#000');ctx.restore();
  },[['REINTENTAR',startBlueberryPicking],['ME RINDO',cover]]);
 }
-function showBlueberryReward(){
+function showBlueberryReward(){globalThis.musicCue?.('berries');
  if(typeof completeMinigame==='function'&&completeMinigame('berries'))return;
  playEffect('success');
  specialScene('Granjero','¡ENHORABUENA! Lo habéis conseguido, parece que lo lleváis haciendo toda la vida.',time=>{
@@ -252,12 +252,12 @@ function showBlueberryReward(){
  },[['GUARDAR',()=>saveTrailCheckpoint('blueberryVictory')],['PAGAR LOS ARÁNDANOS',showBlueberryPrice]],true,'bus-prize');
  showBlueberryClock();
 }
-function showBlueberryPrice(){
+function showBlueberryPrice(){globalThis.musicCue?.('berries');
  specialScene('Granjero','Serían 20 € por cesta, pero por haberlos recogido vosotros, os lo dejo en 99 € todas las tarrinas. Muchas gracias, acepto Bizum.',drawBlueberryVendor,
   ['Mariño','Vítor','Jose'].map(name=>['Paga '+name,()=>showBlueberryHandout(name)]));
  showBlueberryClock();
 }
-function showBlueberryHandout(payer){
+function showBlueberryHandout(payer){globalThis.musicCue?.('berries');
  playEffect('coins');
  specialScene('Granjero','Gracias, '+payer+'. Una tarrina para cada uno. ¡Buen camín!',time=>{
   drawBlueberryVendor(time);

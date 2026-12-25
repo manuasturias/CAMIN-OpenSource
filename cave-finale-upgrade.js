@@ -41,7 +41,7 @@ function cfPlatformStep(dt){
  p.y=Math.max(38,Math.min(885,p.y));if(p.y>=885){p.ground=true;p.vy=0}
 }
 function cfPlatformTick(now,dt){if(screen!=='caveFinal')return;cfPhysicsRemainder+=Math.max(0,Math.min(120,dt));while(cfPhysicsRemainder>=8){cfPlatformStep(8);cfPhysicsRemainder-=8}const p=cfCave,h=cfCaveHeight;
- const gx=Math.max(0,Math.min(800,p.x-100)),gy=Math.max(0,Math.min(Math.max(0,900-h),p.y-h*.73));const ease=1-Math.exp(-Math.min(120,dt)/110);p.cameraX+=(gx-p.cameraX)*ease;p.cameraY+=(gy-p.cameraY)*ease;cuadonga9.caveState=p;cfCaveDraw(now);cfChiptune(now)
+ const gx=Math.max(0,Math.min(800,p.x-100)),gy=Math.max(0,Math.min(Math.max(0,900-h),p.y-h*.73));const ease=1-Math.exp(-Math.min(120,dt)/110);p.cameraX+=(gx-p.cameraX)*ease;p.cameraY+=(gy-p.cameraY)*ease;cuadonga9.caveState=p;cfCaveDraw(now)
 }
 function cfNearCaveFind(){const p=cfCave;return cfCaveFinds.filter(o=>!(o.id==='tooth'&&p.tooth)&&Math.abs(o.x-p.x)<58&&Math.abs(o.y-p.y)<82).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]}
 function cfSkeleton(x,y){

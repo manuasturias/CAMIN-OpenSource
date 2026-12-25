@@ -63,7 +63,7 @@ function drawChurchPilo(time){
  drawBrecenaPortraitLegs(4);drawPortraitBody(4,time,null);drawFace(4,0,people[4].skin,true,false,false,[.3,1.1,.6][Math.floor(time/140)%3]);ctx.restore();
  drawCiderBubbles(105,48,time);
 }
-function showStatueAccident(){
+function showStatueAccident(){globalThis.musicCue?.('chapel');
  let crashed=false;
  statueScene('La estatua rota','',time=>{
   drawChurchInterior();
@@ -84,7 +84,7 @@ function showStatueAccident(){
  const buttons=app.querySelector('.story-buttons');buttons.hidden=true;
  sceneCue={delay:4400,action:()=>{buttons.hidden=false}};
 }
-function showStatueResolve(fix){
+function showStatueResolve(fix){globalThis.musicCue?.('chapel');
  statueScene('Pilo',fix?'Por supueeesto… Hip. Esto lo arreglo yo. No será tan difícil…':'Seré viejo y lo que quieraaas… Hip. Pero no soy ningún cobarde. Yo siempre me hago responsable de mis actos.',drawChurchPilo,[['ARREGLAR LA ESTATUA',startStatuePuzzle]]);
 }
 function statueCells(){
@@ -100,35 +100,51 @@ function startStatuePuzzle(){
  if(slots.every((value,i)=>value===i))slots.reverse();
  statuePuzzle={pieces:statueCells().map((points,i)=>{
   const slot=slots[i],minX=Math.min(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1]));
-  return {points,x:(slot%2?227:18)-minX,y:20+Math.floor(slot/2)*68-minY,placed:false};
+  const maxX=Math.max(...points.map(p=>p[0])),maxY=Math.max(...points.map(p=>p[1]));
+  return {points,minX,minY,maxX,maxY,x:(slot%2?227:18)-minX,y:20+Math.floor(slot/2)*68-minY,placed:false};
  }),drag:null};
  specialScene('La estatua rota','Arrastra los trozos de la estatua al lugar correcto. Cuando acabes, pégalo todo.',drawStatuePuzzle,[['PEGAR',showStatueReward]],false,'statue-puzzle',330);
  screen='statue-puzzle';app.dataset.screen=screen;
  const glue=app.querySelector('.story-buttons button');glue.disabled=true;
  const canvas=app.querySelector('canvas');
  canvas.style.touchAction='none';
- function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*300/r.width,y:(e.clientY-r.top)*330/r.height}}
+ // The canvas is centered with object-fit:contain. Exclude the blank margins on either axis.
+ function point(e){
+  const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/300,r.height/330);
+  return {x:150+(e.clientX-r.left-r.width/2)/scale,y:165+(e.clientY-r.top-r.height/2)/scale};
+ }
+ function movePiece(drag,e){
+  const p=point(e),piece=drag.piece;
+  // Offsets are relative to the whole statue, not the fragment's top left.
+  piece.x=Math.max(-piece.minX,Math.min(300-piece.maxX,p.x-drag.dx));
+  piece.y=Math.max(-piece.minY,Math.min(330-piece.maxY,p.y-drag.dy));
+ }
  canvas.onpointerdown=e=>{
   if(statuePuzzle.drag)return;
   const p=point(e);
   const piece=[...statuePuzzle.pieces].reverse().find(piece=>!piece.placed&&statuePointInside(p.x-piece.x,p.y-piece.y,piece.points));
   if(!piece)return;
   e.preventDefault();canvas.setPointerCapture(e.pointerId);
-  statuePuzzle.drag={piece,dx:p.x-piece.x,dy:p.y-piece.y,id:e.pointerId};drawStatuePuzzle();
+  statuePuzzle.drag={piece,startX:piece.x,startY:piece.y,dx:p.x-piece.x,dy:p.y-piece.y,id:e.pointerId};drawStatuePuzzle();
  };
  canvas.onpointermove=e=>{
   const drag=statuePuzzle.drag;if(!drag||drag.id!==e.pointerId)return;
-  const p=point(e);drag.piece.x=Math.max(-20,Math.min(270,p.x-drag.dx));drag.piece.y=Math.max(-20,Math.min(260,p.y-drag.dy));drawStatuePuzzle();
+  movePiece(drag,e);drawStatuePuzzle();
  };
  const finish=e=>{
   const drag=statuePuzzle.drag;if(!drag||drag.id!==e.pointerId)return;
+  movePiece(drag,e);
   const piece=drag.piece;
   if(Math.hypot(piece.x-110,piece.y-53)<13){piece.x=110;piece.y=53;piece.placed=true;playEffect('success')}
   statuePuzzle.drag=null;
   const complete=statuePuzzle.pieces.every(piece=>piece.placed);glue.disabled=!complete;glue.classList.toggle('statue-ready',complete);drawStatuePuzzle();
  };
  canvas.onpointerup=finish;
- canvas.onpointercancel=e=>{if(statuePuzzle.drag?.id===e.pointerId){statuePuzzle.drag=null;drawStatuePuzzle()}};
+ canvas.onpointercancel=e=>{
+  const drag=statuePuzzle.drag;if(!drag||drag.id!==e.pointerId)return;
+  drag.piece.x=drag.startX;drag.piece.y=drag.startY;
+  statuePuzzle.drag=null;drawStatuePuzzle();
+ };
  canvas.onlostpointercapture=canvas.onpointercancel;
  canvas.width=300*density;canvas.height=330*density;drawStatuePuzzle();
 }
@@ -156,7 +172,7 @@ function drawStatuePuzzle(){
  if(statuePuzzle.drag)drawPiece(statuePuzzle.drag.piece);
  avLabel(statuePuzzle.pieces.filter(p=>p.placed).length+' / 8',150,295,'#f5e0ad',12);
 }
-function showStatueReward(){
+function showStatueReward(){globalThis.musicCue?.('statue');
  if(screen==='statue-puzzle'&&!statuePuzzle.pieces.every(p=>p.placed))return;
  if(typeof completeMinigame==='function'&&completeMinigame('statue'))return;
  brecena.statueFixed=true;playEffect('success');
@@ -181,21 +197,21 @@ function drawSaintHeaven(time,key=false){
   avLabel('✦',146,66+Math.sin(time/180)*2,'#fff4c0',13);
  }
 }
-function showSaintGift(){
+function showSaintGift(){globalThis.musicCue?.('chapel');
  statueScene('El santo','Has hecho una buena acción, Pilo. Por eso, te voy a dar este trozo de la llave que necesitarás para entrar en la Santa Cueva.',t=>drawSaintHeaven(t,true),[['ENSAMBLAR LLAVE',showFourthKey]]);
 }
-function showFourthKey(){
+function showFourthKey(){globalThis.musicCue?.('chapel');
  brecena.keyPieces=4;
  specialScene('Llave de la Cueva','¡Enhorabuena! Has encontrado la cuarta pieza de la Llave de la Cueva. Ya tienes la mitad. Reúne las cuatro piezas restantes para abrir la entrada a la Santa Cueva y completar tu viaje.',time=>{
   rect(0,0,200,138,'#202d3c');ctx.save();ctx.translate(10,32);drawMagicKey(time<900?3:4);ctx.restore();
  },[['GRACIAS',showSaintAdviceChoice],['GUARDAR',()=>saveStatue('advice')]]);
 }
-function showSaintAdviceChoice(){
+function showSaintAdviceChoice(){globalThis.musicCue?.('chapel');
  statueScene('El santo','Además, te voy a dar un buen consejo…',drawSaintHeaven,[['ESCUCHAR CONSEJO',showSaintAdvice],['IR A DORMIR LA MONA',()=>{
   statueScene('Pilo','Sssshhhh… Ahora no puedo dormir sin saber el consejo que me quiere dar este santo.',drawChurchPilo,[['ESCUCHAR CONSEJO',showSaintAdvice]]);
  }]]);
 }
-function showSaintAdvice(){
+function showSaintAdvice(){globalThis.musicCue?.('chapel');
  brecena.keyPieces=4;
  statueScene('El santo','Cuando llegues a Cuadonga y hables con la Santina, no le pidas… pss, pss, mmm… shhh… Tienes que pedirle… pss-pss… mmm… shhh…',drawSaintHeaven,[['CONTINUAR',showPiloThanksSaint]]);
 }
@@ -243,11 +259,11 @@ function drawFriendsWaking(time,rising=false){
   if(!rising)avLabel('ZZZ',x+33,bed-37+Math.sin(time/450+i)*2,'#edf0d3',9);
  }
 }
-function showFriendsRise(){
+function showFriendsRise(){globalThis.musicCue?.('chapel');
  statueScene('','',time=>drawFriendsWaking(time,true),[],false);
  sceneCue={delay:2000,action:startStageTwo};
 }
-function showPiloSleep(){
+function showPiloSleep(){globalThis.musicCue?.('chapel');
  const fadeStart=5000,clockStart=6500,alarmStart=11500,lightStart=13500,wakeStart=15500,end=19500;
  statueScene('Pilo','',time=>{
   if(time<wakeStart)drawPiloBed(Math.min(time,5000));
@@ -266,7 +282,7 @@ function showPiloSleep(){
   sceneCue={delay:end,action:()=>{buttons.hidden=false}};
  }};
 }
-function startStageTwo(){
+function startStageTwo(){globalThis.musicCue?.('dawn');
  Object.assign(brecena,{night:false,morning:true,morningTask:'greet',chapterTime:'8:30',gameDate:'2026-07-11',sunrise:true,saintAdvice:true,keyPieces:4,phase:5,zone:6,x:73,y:138,following:false});
  statueScene('Amanece en Breceña','',time=>{
   if(time<7400){
@@ -329,6 +345,6 @@ function stageTwoSink(){
   ['PEDIRLE UN CAFÉ AL GRIFO',wrong]
  ]);
 }
-function showMinigameTenEntrance(){
+function showMinigameTenEntrance(){globalThis.musicCue?.('pack');
  showPackIntro();
 }

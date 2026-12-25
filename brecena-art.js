@@ -409,16 +409,26 @@ function drawJano(x,y,size,time,seated=false,pockets=false,pose=null){
  line([[-2.3,21.7],[-1.3,23],[0,23.4],[1.5,22.9],[2.3,21.7]],'#ece7d9',.65);
  ctx.restore();
 }
-function drawJanoHead(time){
+function drawJanoHead(time,anger=0){
  rememberGameOverFace(0,6.5);
- const skin='#c89173';
+ const skin=anger>.7?'#d18a70':'#c89173';
  poly([[-6,4],[-5,-.8],[-2.6,-2.6],[2.9,-2.5],[5.1,-.4],[6,4],[5.3,8.8],[2.7,12],[-2.6,12],[-5.5,8.7]],skin);
  line([[-5,1],[-3.2,-1.3],[.6,-1.9],[3.9,-.7]],'#e1b08c',.64);
  poly([[-4.4,7.3],[-2.7,8.1],[2.8,8],[4.6,7],[4.1,9.8],[2.7,11.5],[-2.7,11.5],[-4.3,9.8]],'#7a6c63');
  rect(-3.8,4.2,3.5,2.2,'#a88e80');rect(.6,4.2,3.6,2.2,'#a88e80');
  line([[-4.8,4.1],[-3.8,4.5],[-.6,4.5],[.5,4.5],[4.3,4.5],[5.1,4]],'#49494a',.7);
  rect(-2.7,5,1.05,.72,'#353334');rect(2.2,5,1,.72,'#353334');
- line([[-1.8,8.8],[.1,9.2+Math.sin(time/130)*.55],[1.8,8.7]],'#4f3536',.7);
+ if(anger===0)line([[-1.8,8.8],[.1,9.2+Math.sin(time/130)*.55],[1.8,8.7]],'#4f3536',.7);
+ else{
+  // Extra expressions only for the post-credits close-up.
+  const furrow=.2+anger*1.35,open=(still.matches ? .25 : Math.abs(Math.sin(time/105)))*(.3+anger*.9);
+  line([[-4.1,3.15-furrow*.45],[-1.05,3.35+furrow*.61]],'#57423d',.64+anger*.24);
+  line([[1.05,3.35+furrow*.61],[4.15,3.15-furrow*.45]],'#57423d',.64+anger*.24);
+  const width=1.6+anger*.85;
+  poly([[-width,9.25],[0,8.65],[width,9.25],[width*.67,9.35+open],[0,9.45+open],[-width*.67,9.35+open]],'#503133');
+  if(anger>.66&&open>.5)rect(-width*.65,9.12,width*1.3,.38,'#f3dac0');
+  if(anger>.8){line([[-.7,1.8],[-.3,2.7]],'#895448',.42);line([[.75,1.8],[.35,2.7]],'#895448',.42)}
+ }
 }
 function drawBrecenaHorreu(){
  mountains(200,138,true);

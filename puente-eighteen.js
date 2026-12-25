@@ -9,7 +9,7 @@ function saveRiver18(){
 function resumeRiver18(s){if(s.base)llames={...s.base};river18={part:s.part,step:s.step,answers:[...s.answers],elapsed:s.elapsed};({puenteWalk:()=>showRiverWalk(false,s.elapsed),intro:()=>showRiver18Intro(s.step),instructions:showRiver18Instructions,game:()=>mountRiver18(true),reward:showRiver18Reward,cangasWalk:()=>showRiverWalk(true,s.elapsed),cangas:showCangasArrival})[s.part]()}
 function startPuenteWalk(){river18={part:'puenteWalk',step:0,answers:[],elapsed:0};showRiverWalk(false)}
 function river18Buttons(){app.querySelector('.leave').onclick=confirmExit;const b=app.querySelector('.save-river');if(b)b.onclick=saveRiver18}
-function showRiverWalk(cangas=false,offset=0){
+function showRiverWalk(cangas=false,offset=0){globalThis.musicCue?.(cangas?'cangas':'bridge');
  river18.part=cangas?'cangasWalk':'puenteWalk';river18.elapsed=offset;const duration=7000;
  const words=cangas?'Al final no cojo el bus. Con lo que cuesta el billete, prefiero invertir en un helado y seguir quejándome gratis.':'Caminantes del camino, vamos recorriendo sendas…';
  specialScene('',words,t=>{river18.elapsed=Math.min(duration,t+offset);drawRiverWalk(t+offset,cangas)},[[cangas?'A COMER':'A DESCANSAR',cangas?showCangasIntro:()=>showRiver18Intro(0)],['GUARDAR',saveRiver18]],false,'miyares-walk',235);
@@ -96,12 +96,12 @@ function drawRiver18Bridge(t){
 
 }
 function drawRiver18Marino(t){drawRiver18Bridge(t);ctx.save();ctx.translate(100,27);ctx.scale(3.5,3.5);drawPortraitBody(0,t,{hands:{1:[9,24],'-1':[-7,25]}});drawFace(0,0,people[0].skin,true);rect(6,19,10,7,'#253843');river18Circle(12,22,2.7,'#718f97');ctx.restore()}
-function showRiver18Intro(step=0){
+function showRiver18Intro(step=0){globalThis.musicCue?.('river');
  river18.part='intro';river18.step=step;river18.elapsed=0;
  const lines=['Vamos a grabar unas tomas épicas para el documental.','Tenéis que venir caminando hacia mí uno a uno.','Con actitud de haber salvado al mundo, con chulería…','¿Estáis preparados?'];
  specialScene('',lines[step],drawRiver18Marino,step===3?[['SÍ',showRiver18Instructions],['NO',showRiver18Over]]:[['HABLA',()=>showRiver18Intro(step+1)]],false,'anayo-portrait',180);
 }
-function showRiver18Instructions(){river18.part='instructions';river18.elapsed=0;specialScene('','Pulsa GRABAR justo cuando las dos mirillas coincidan y se vuelvan verdes. El amarillo avisa de que están cerca. Son ocho tomas: al tercer fallo se acaba el rodaje, así que necesitas seis buenas. ¡Que nadie me estropee el plano!',drawRiver18Marino,[['A PRIMERA',()=>{river18.answers=[];mountRiver18()}]],false,'anayo-portrait',180)}
+function showRiver18Instructions(){globalThis.musicCue?.('river');river18.part='instructions';river18.elapsed=0;specialScene('','Pulsa GRABAR justo cuando las dos mirillas coincidan y se vuelvan verdes. El amarillo avisa de que están cerca. Son ocho tomas: al tercer fallo se acaba el rodaje, así que necesitas seis buenas. ¡Que nadie me estropee el plano!',drawRiver18Marino,[['A PRIMERA',()=>{river18.answers=[];mountRiver18()}]],false,'anayo-portrait',180)}
 function mountRiver18(resume=false){
  river18.part='game';if(!resume)river18.elapsed=0;river18Last=gameNow();screen='river18';app.dataset.screen=screen;
  app.innerHTML='<section class="river18-game"><header class="river18-score" aria-label="Resultado de las ocho tomas"></header>'+exitButton()+'<div class="river18-view">'+canvas(200,180,'Visor de cámara: espera a que las mirillas coincidan en verde')+'<span class="river18-focus" role="status" aria-live="polite"></span></div><div class="gamepanel"><p class="river18-feedback" role="status" aria-live="polite"></p><button class="gold big record18">● GRABAR</button><p class="save-feedback" role="status"></p></div></section>';
@@ -137,6 +137,6 @@ function drawRiver18(){
  const state=focus.focused?'ENFOCADO':focus.distance<11?'CASI ENFOCADO':'ENFOCANDO';const el=app.querySelector('.river18-focus');if(el.textContent!==state){el.textContent=state;el.style.color=color}
 }
 function showRiver18Over(){specialScene('GAME OVER','',t=>{drawRiver18Marino(t);rect(0,0,200,180,'rgba(0,0,0,'+Math.min(1,t/1200)+')')},[['REINTENTAR',showRiver18Instructions],['SALIR',cover]],true,'anayo-portrait',180);const b=app.querySelector('.story-buttons');b.hidden=true;sceneCue={delay:1300,action:()=>b.hidden=false}}
-function showRiver18Reward(){
+function showRiver18Reward(){globalThis.musicCue?.('river');
  if(typeof completeMinigame==='function'&&completeMinigame('river'))return;river18.part='reward';specialScene('','¡Toma buena, toma buena! Va a quedar un documental increíble.',t=>{drawRiver18Marino(t);llamesConfetti(t);if(Math.floor(t/240)%3===0)rect(0,0,200,180,'rgba(255,255,240,.72)');const beat=Math.floor(t/300);if(river18.flashBeat!==beat){river18.flashBeat=beat;playEffect('camera')}},[['A CAMINAR',()=>showRiverWalk(true)],['GUARDAR',saveRiver18]],false,'anayo-portrait',180);playEffect('success')}
-function showCangasArrival(){showCangasIntro()}
+function showCangasArrival(){globalThis.musicCue?.('cangas');showCangasIntro()}

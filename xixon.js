@@ -38,7 +38,7 @@ scenarios.xixon={
  validate:save=>['8:30','8:15','8:50','9:10','9:20'].includes(save.time)&&(save.phase===undefined||Number.isInteger(save.phase)&&save.phase>=0&&save.phase<=7)&&Number.isFinite(save.savedAt)&&Number.isFinite(save.x)&&save.x>=20&&save.x<=1200&&Number.isFinite(save.y)&&save.y>=110&&save.y<=143&&[-1,1].includes(save.facing),
  resume:startXixon
 };
-function showXixonArrival(){
+function showXixonArrival(){globalThis.musicCue?.('xixon');
  playEffect('engine');
  specialScene('Autobús en la estación de Xixón','',time=>drawXixonArrival(still.matches?2000:time,false),[['BAJAR DEL AUTOBÚS',leaveXixonBus]],false,'xixon-arrival');
  showXixonArrivalCrosses();
@@ -139,7 +139,7 @@ function drawXixonIndustry(left,extra,time){
  }
  ctx.restore();
 }
-function xixonBriefing(){
+function xixonBriefing(){globalThis.musicCue?.('xixon');
  specialScene('Vítor','Ahora el prota soy yo, que ya sé que tábais hartos de seguir a Pilo. Ya estamos en Xixón y muerro de fame. Toca buscar dónde desayunar antes de pillar un taxi pa Deva. Pero primero, vamos a inmortalizar el momento. ¡Una foto de los cinco!',time=>closePortrait(3,time),[['¡VAMOS!',()=>startXixon()]]);
 }
 function startXixon(save){
@@ -353,7 +353,7 @@ function xixonSelfieQuestion(index){
   else xixonSelfieQuestion(index+1);
  }]));
 }
-function xixonSelfieSetup(){
+function xixonSelfieSetup(){globalThis.musicCue?.('xixon');
  specialScene('Mariño','A la de tres: CHO-RI-ZO.',time=>{
   closePortrait(0,time,true);
   if(time>=650&&time<830)rect(0,0,200,138,'#fff9e8db');
@@ -362,7 +362,7 @@ function xixonSelfieSetup(){
  buttons.hidden=true;
  sceneCue={delay:650,action:()=>{playEffect('photo');buttons.hidden=false}};
 }
-function xixonSelfiePhoto(){
+function xixonSelfiePhoto(){globalThis.musicCue?.('xixon');
  specialScene('Selfie en Xixón','',time=>{
   rect(0,0,200,138,'#182530');
   rect(7,5,187,131,'#0c1721');rect(6,3,187,130,'#fffdf5');
@@ -404,7 +404,7 @@ function ratPhotoScene(){
  const buttons=app.querySelector('.story-buttons');
  buttons.hidden=true;sceneCue={delay:1450,action:()=>{buttons.hidden=false}};
 }
-function assembleXixonKey(){
+function assembleXixonKey(){globalThis.musicCue?.('xixon');
  xixon.key=true;xixonChoices=null;
  playEffect('success');
  specialScene('Llave de la Cueva','¡Enhorabuena! Has encontrado la segunda pieza de la Llave de la Cueva. Aún te faltan seis. Reúnelas durante el Camín para poder entrar.',time=>{

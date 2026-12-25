@@ -9,7 +9,7 @@ scenarios.brecena={
   Array.isArray(save.items)&&save.items.every(item=>Object.hasOwn(brecenaToiletries,item)),
  resume:save=>save.morning||save.toSietes?startBrecena(save):save.phase===5&&!save.night?resumeBrecenaToast(save):startBrecena(save)
 };
-function showBrecenaArrival(){
+function showBrecenaArrival(){globalThis.musicCue?.('brecena');
  const duration=8000;
  specialScene('Pilo','Qué ganas tengo de tomarme una sidrina… o dos o tres.',time=>{
   const t=still.matches?4000:Math.min(time,duration);
@@ -44,7 +44,7 @@ function addBrecenaClock(time){
  clock.className='place';clock.textContent=time;
  app.querySelector('.story-scene').append(clock);
 }
-function showBrecenaWelcome(){
+function showBrecenaWelcome(){globalThis.musicCue?.('brecena');
  // A fresh arrival can follow a previous playthrough in the same tab.
  brecena=undefined;
  specialScene('Pilo','Pues ya estamos en Breceña. Lo primero que tenemos que hacer es saludar a Laura.',t=>brecenaClose(4,t),[['HABLAR',()=>{
@@ -149,7 +149,7 @@ function brecenaSay(copy,choices=null){
  updateBrecenaAction();
 }
 function updateBrecenaAction(){
- const spot=!brecenaChoices&&!brecenaTarget?brecenaSpots(brecena.zone).find(s=>s.id===brecenaSelected&&Math.abs(s.x-brecena.x)<32&&Math.abs(s.y-brecena.y)<Math.max(20,(s.hitHeight??0)+12)):null;
+ const spot=!brecenaChoices&&!brecenaTarget?(brecenaSpots(brecena.zone).find(s=>s.id===brecenaSelected&&Math.abs(s.x-brecena.x)<32&&Math.abs(s.y-brecena.y)<Math.max(20,(s.hitHeight??0)+12))??nearbyMapSpot(brecenaSpots(brecena.zone),brecena.x,brecena.y)):null;
  if(spot)brecena.dir=Math.sign(spot.x-brecena.x)||brecena.dir;actionPanel(spot,spot?.kind,interactBrecena);
 }
 function tickBrecena(now,dt){
@@ -430,7 +430,7 @@ function brecenaLauraAnswer(yes){
   showBrecenaShowerDecision('No, gracias, creo que será mejor que vaya a darme una ducha antes de que estos acaben el agua caliente.');
  }
 }
-function showBrecenaShowerDecision(copy){
+function showBrecenaShowerDecision(copy){globalThis.musicCue?.('brecena');
  specialScene('Pilo',copy,t=>brecenaClose(4,t,7),[['A LA DUCHA',mountBrecena]]);
  addBrecenaClock(brecenaTimes[1]);
 }
@@ -448,7 +448,7 @@ function showBrecenaTimed(label,copy,draw,button,action,duration){
  const controls=app.querySelector('.story-buttons');controls.hidden=true;
  sceneCue={delay:duration,action:()=>{controls.hidden=false}};
 }
-function brecenaShower(){
+function brecenaShower(){globalThis.musicCue?.('pool');
  showBrecenaTimed('Pilo','Agua de Breceña, llévate el polvo del camín…',drawBrecenaShower,
   'TERMINAR LA DUCHA',()=>brecenaAdvance(2,9),8000);
 }
@@ -489,14 +489,14 @@ function brecenaBathOffer(){
   'Pilo: ¿Otros 200 €? Venga, acepto.'
  ],[['VENGA, AL AGUA',showBrecenaBathEntry]]);
 }
-function showBrecenaBathEntry(){
+function showBrecenaBathEntry(){globalThis.musicCue?.('pool');
  specialScene('La poza','',drawBrecenaBathEntry,[],false,'brecena-pool-entry',180);
  sceneCue={delay:7100,action:()=>{
   showBrecenaTimed('Mariño','Gracias, Pilo, por bañarte conmigo, van a quedar unas tomas preciosas para el documental.',drawBrecenaBath,
    'VOLVER AL ALBERGUE',()=>{brecena.phase=4;brecena.following=false;brecena.zone=6;brecena.x=108;brecena.hints=0;showJanoArrival()},8000);
  }};
 }
-function showJanoArrival(){
+function showJanoArrival(){globalThis.musicCue?.('jano');
  specialScene('Llega Jano','',drawJanoArrival,[],false,'brecena-pool-entry',Math.max(180,Math.round(200*window.innerHeight/app.getBoundingClientRect().width)));
  sceneCue={delay:5000,action:()=>{
   specialScene('Jano','',drawJanoExit,[['JANO',showJanoCard]],false,'jano-arrival',Math.max(180,Math.round(200*window.innerHeight/app.getBoundingClientRect().width)));
@@ -505,7 +505,7 @@ function showJanoArrival(){
 
  }};
 }
-function showJanoCard(){
+function showJanoCard(){globalThis.musicCue?.('jano');
  specialScene('Jano el Vividor','',t=>{
   drawBrecenaBackground(6,0);
   const walk=Math.min(1,t/5000);
@@ -544,16 +544,16 @@ function brecenaTellJoke(which,index){
  }]]);
 }
 function resumeBrecenaToast(save){brecena={...save};showBrecenaToast()}
-function showBrecenaToast(){
+function showBrecenaToast(){globalThis.musicCue?.('jano');
  specialScene('Pilo y Jano','',drawBrecenaToast,[['GUARDAR',saveBrecena],['MÁS SIDRINA',showBrecenaDinner]],true,'brecena-full-shot');
  addBrecenaClock('18:50');
 }
-function showBrecenaDinner(){
+function showBrecenaDinner(){globalThis.musicCue?.('jano');
  specialScene('Jano','¿Qué hacemos ahora?',t=>brecenaClose(5,t,-1,'empty'),[
   ['CENAMOS',()=>specialScene('Laura','Lo siento, chicos, pero hasta las 8 no se cena.',t=>drawLauraClose(t,true),[['MÁS SIDRAS',showMoreCider]])],
   ['TOMAMOS MÁS SIDRAS',showMoreCider]
  ]);
 }
-function showMoreCider(){
+function showMoreCider(){globalThis.musicCue?.('cider');
  showCiderIntro();
 }

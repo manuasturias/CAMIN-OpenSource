@@ -31,7 +31,7 @@ function saveTrailCheckpoint(scenario,hiker){
   feedback.textContent='Partida guardada · '+time;
  }catch(error){feedback.textContent=saveFailureMessage(error)}
 }
-function chooseAscentHiker(){
+function chooseAscentHiker(){globalThis.musicCue?.('ascent');
  const options=[[4,'Pilo'],[0,'Mariño'],[1,'Miguel'],[2,'Jose'],[3,'Vítor'],[-1,'Cuervo']];
  specialScene('Jose','Ya solo nos queda la última cuesta para coronar el Alto la Cruz. ¿A quién quieres echarle una mano para que la subida se le haga más llevadera?',time=>closePortrait(2,time),options.map(([id,name])=>[name,()=>chooseAscentRoute(id)]));
  const controls=app.querySelector('.story-buttons');
@@ -49,7 +49,7 @@ function chooseAscentHiker(){
   ctx=sceneContext;ctx.restore();
  });
 }
-function chooseAscentRoute(id){
+function chooseAscentRoute(id){globalThis.musicCue?.('ascent');
  const back=['ELIGE A OTRO PERSONAJE',chooseAscentHiker];
  const hiker=ascentHikers[id];
  if(hiker){
@@ -179,7 +179,7 @@ function showAscentFailure(id){
   drawGameOverIris(time,1300);
  },[['REINTENTAR',()=>startAscent(id)],['ME RINDO',cover]]);
 }
-function showAscentSummit(id){
+function showAscentSummit(id){globalThis.musicCue?.('ascent');
  if(typeof completeMinigame==='function'&&completeMinigame('ascent'))return;
  specialScene('Alto la Cruz','',time=>{
   drawAscentTerrain(3);
@@ -194,7 +194,7 @@ function showAscentSummit(id){
  },[],false,'staff-trail');
  sceneCue={delay:3000,action:()=>showAscentReward(id)};
 }
-function showAscentReward(id){
+function showAscentReward(id){globalThis.musicCue?.('ascent');
  const buttons=[['GUARDAR',()=>saveTrailCheckpoint('summit',id)],['CONTINUAR',showRiverDescent]];
  specialScene(ascentHikers[id].name,'¡MUCHAS GRACIAS! Sin tu ayuda no lo hubiera logrado.',time=>{
   drawAscentTerrain(3);

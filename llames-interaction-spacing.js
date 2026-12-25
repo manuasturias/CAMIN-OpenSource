@@ -27,7 +27,7 @@ llamesTap=function(event){
 const llamesSpacingOriginalActions=updateLlamesActions;
 updateLlamesActions=function(){
  if(!llamesSpacingEnabled||llames.hideMode)return llamesSpacingOriginalActions();
- const spot=!llamesTarget&&!llamesChoices?llamesSpots().find(s=>s.id===llamesSelected&&Math.hypot(s.x-llames.x,s.y-llames.y)<65):null;
+ const spot=llamesActionSpot(65);
  if(spot&&Math.abs(spot.x-llames.x)>1)llames.dir=Math.sign(spot.x-llames.x);
  actionPanel(spot,spot?.kind,interactLlames);
 };

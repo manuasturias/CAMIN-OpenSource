@@ -386,7 +386,7 @@ function drawTaxiPair(first,second,y,distance=0,laneOffset=11){
  }
  ctx.restore();
 }
-function showXixonTaxiBoarding(){
+function showXixonTaxiBoarding(){globalThis.musicCue?.('xixon');
  specialScene('Dos taxis para Deva','',time=>{
   drawXixonCity(0,time);rect(0,58,200,80,'#687178');rect(0,86,200,2,'#e0c99c');
   const board=still.matches?1:Math.min(1,time/950);
@@ -404,7 +404,7 @@ function showXixonTaxiBoarding(){
  const buttons=app.querySelector('.story-buttons');
  buttons.hidden=true;sceneCue={delay:1000,action:()=>{buttons.hidden=false}};
 }
-function showDevaDrive(){
+function showDevaDrive(){globalThis.musicCue?.('deva');
  playEffect('engine');
  specialScene('Rumbo a Deva','',time=>{
   mountains(200,138,true);
@@ -416,7 +416,7 @@ function showDevaDrive(){
  },[],false);
  sceneCue={delay:3300,action:showDevaArrival};
 }
-function showDevaArrival(){
+function showDevaArrival(){globalThis.musicCue?.('deva');
  playEffect('engine');
  specialScene('El Güeyu de Deva','',time=>{
   drawDevaLandscape();
@@ -426,15 +426,15 @@ function showDevaArrival(){
  const buttons=app.querySelector('.story-buttons');
  buttons.hidden=true;sceneCue={delay:1500,action:()=>{buttons.hidden=false}};
 }
-function showDevaSimpa(){
+function showDevaSimpa(){globalThis.musicCue?.('deva');
  specialScene('Mariño','Son dos taxistas y aquí no hay dónde escapar. Lo del simpa no es viable.',time=>closePortrait(0,time),[['PAGAR TAXIS',showDevaPay]]);
 }
-function showDevaPay(){
+function showDevaPay(){globalThis.musicCue?.('deva');
  specialScene('El Güeyu de Deva','¿Quién paga los taxis?',()=>{
   drawDevaLandscape();drawTaxiPair(87,163,95,0,0);
  },['Mariño','Jose','Miguel'].map(name=>['Paga '+name,()=>showDevaPaid(name)]),false);
 }
-function showDevaPaid(name){
+function showDevaPaid(name){globalThis.musicCue?.('deva');
  playEffect('coins');playEffect('engine');
  specialScene('El Güeyu de Deva',name+' paga los dos taxis.',time=>{
   drawDevaLandscape();
@@ -450,7 +450,7 @@ function showDevaPaid(name){
  const buttons=app.querySelector('.story-buttons');
  buttons.hidden=true;sceneCue={delay:2200,action:()=>{buttons.hidden=false}};
 }
-function showDevaStart(){
+function showDevaStart(){globalThis.musicCue?.('deva');
  specialScene('El Güeyu de Deva','Vítor: Llegamos al Güeyu de Deva. Aquí empieza el siguiente tramo del Camín.',time=>{
   drawDevaLandscape();
   for(const [i,id] of [4,1,3,0,2].entries())figure(id,92+i*22,105+i%2*3,.74);

@@ -7,7 +7,7 @@ let poem14=null,poem14Drag=null,poem14Resize=null;
 scenarios.poem14Intro={title:'Miyares · El poema, instrucciones',time:'16:00',gameDate:'2026-07-11',validate:s=>Number.isFinite(s.savedAt)&&s.keyPieces===5&&Number.isInteger(s.introStep)&&s.introStep>=0&&s.introStep<3,resume:s=>showPoemFourteenIntro(s.introStep)};
 scenarios.poem14={title:'Miyares · El poema',time:'16:00',gameDate:'2026-07-11',validate:s=>Number.isFinite(s.savedAt)&&s.keyPieces===5&&Array.isArray(s.placed)&&s.placed.length===8&&s.placed.every(v=>typeof v==='boolean'),resume:startPoemFourteen};
 scenarios.poem14Victory={title:'Miyares · Poema reconstruido',time:'16:20',gameDate:'2026-07-11',validate:s=>Number.isFinite(s.savedAt)&&s.keyPieces===5,resume:showPoemFourteenVictory};
-function showPoemFourteenIntro(step=0){
+function showPoemFourteenIntro(step=0){globalThis.musicCue?.('poem');
  miyaresProgress={...miyaresProgress,time:'16:00'};
  const text=['Debes arrastrar las frases hasta colocarlas en el orden correcto.','No te preocupes, tienes todo el tiempo del mundo, la poesía se aprecia sin prisas.','Fíjate en cómo cambia la luz a lo largo del día.'][step];
  specialScene('Vítor',text,time=>drawMiyaresPicnicPortrait(time,3),[['ARREGLAR LIBRO',()=>step<2?showPoemFourteenIntro(step+1):startPoemFourteen()]],true,'anayo-portrait',180);
@@ -25,7 +25,7 @@ function startPoemFourteen(save){
   const slot=document.createElement('div');slot.className='poem-slot';slot.dataset.slot=id;slot.tabIndex=0;slot.setAttribute('role','button');slot.setAttribute('aria-label','Hueco '+(id+1));slot.onclick=()=>{if(poem14.selected!==null)dropPoemFourteen(poem14.selected,id)};slot.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();slot.click()}};page.append(slot);
   const piece=document.createElement('div');piece.className='poem-strip';piece.dataset.piece=id;piece.tabIndex=0;piece.setAttribute('role','button');piece.setAttribute('aria-label','Tira: '+poem14Names[id]);
   const img=document.createElement('img');img.src=poem14Image;img.alt='';img.draggable=false;piece.append(img);work.append(piece);
-  piece.onpointerdown=e=>beginPoemFourteenDrag(e,id);piece.onpointermove=movePoemFourteenDrag;piece.onpointerup=endPoemFourteenDrag;piece.onpointercancel=cancelPoemFourteenDrag;
+  piece.onpointerdown=e=>beginPoemFourteenDrag(e,id);piece.onpointermove=movePoemFourteenDrag;piece.onpointerup=endPoemFourteenDrag;piece.onpointercancel=piece.onlostpointercapture=e=>{if(poem14Drag?.pointerId===e.pointerId)cancelPoemFourteenDrag()};
   piece.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectPoemFourteen(id)}if(e.key==='Escape'){poem14.selected=null;layoutPoemFourteen()}};
  }
  app.querySelector('.leave').onclick=()=>{cancelPoemFourteenDrag();confirmExit()};
@@ -51,36 +51,40 @@ function layoutPoemFourteen(){
 function selectPoemFourteen(id){
  if(poem14.placed[id])return;poem14.selected=id;layoutPoemFourteen();app.querySelector('[data-piece="'+id+'"]').style.zIndex=++poem14.z;app.querySelector('.poem-stage').scrollTo({top:0,behavior:'smooth'});
 }
+function poemStagePoint(e){
+ // Pointer coordinates are in viewport pixels, while the strips live in the scaled game frame.
+ const stage=app.querySelector('.poem-stage'),r=stage.getBoundingClientRect();
+ return {x:(e.clientX-r.left)*stage.clientWidth/r.width+stage.scrollLeft,
+         y:(e.clientY-r.top)*stage.clientHeight/r.height+stage.scrollTop};
+}
 function beginPoemFourteenDrag(e,id){
- if(poem14.placed[id]||poem14Drag)return;e.preventDefault();app.querySelector('.poem-feedback').textContent='';const piece=e.currentTarget,rect=piece.getBoundingClientRect();
- poem14.selected=id;poem14Drag={id,pointerId:e.pointerId,dx:e.clientX-rect.left,dy:e.clientY-rect.top,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,moved:false};
- piece.setPointerCapture(e.pointerId);piece.classList.add('dragging');piece.style.transform='none';piece.style.zIndex='1000';requestAnimationFrame(scrollPoemFourteenDrag);
+ if(poem14.placed[id]||poem14Drag)return;
+ e.preventDefault();app.querySelector('.poem-feedback').textContent='';
+ const piece=e.currentTarget,p=poemStagePoint(e);
+ // Use the unrotated layout origin, not the bounding box of the tilted paper.
+ poem14.selected=id;poem14Drag={id,pointerId:e.pointerId,dx:p.x-parseFloat(piece.style.left),dy:p.y-parseFloat(piece.style.top),startX:p.x,startY:p.y,moved:false};
+ piece.setPointerCapture(e.pointerId);piece.classList.add('dragging');piece.style.transform='none';piece.style.zIndex='1000';
 }
 function movePoemFourteenDrag(e){
- if(!poem14Drag||e.pointerId!==poem14Drag.pointerId)return;poem14Drag.x=e.clientX;poem14Drag.y=e.clientY;
- if(Math.hypot(e.clientX-poem14Drag.startX,e.clientY-poem14Drag.startY)>5)poem14Drag.moved=true;
- positionPoemFourteenDrag();
-}
-function positionPoemFourteenDrag(){
- const drag=poem14Drag;if(!drag)return;const stage=app.querySelector('.poem-stage'),r=stage.getBoundingClientRect(),piece=app.querySelector('[data-piece="'+drag.id+'"]');
- piece.style.left=Math.max(-20,Math.min(stage.clientWidth-40,drag.x-r.left-drag.dx))+'px';piece.style.top=Math.max(0,drag.y-r.top+stage.scrollTop-drag.dy)+'px';
-}
-function scrollPoemFourteenDrag(){
- if(!poem14Drag||screen!=='poem14')return;const stage=app.querySelector('.poem-stage'),r=stage.getBoundingClientRect(),y=poem14Drag.y;
- if(poem14Drag.moved){if(y<r.top+75)stage.scrollTop-=12;else if(y>r.bottom-75)stage.scrollTop+=12;positionPoemFourteenDrag()}
- requestAnimationFrame(scrollPoemFourteenDrag);
+ const drag=poem14Drag;if(!drag||e.pointerId!==drag.pointerId)return;
+ const p=poemStagePoint(e),g=poemFourteenGeometry(),piece=app.querySelector('[data-piece="'+drag.id+'"]');
+ if(Math.hypot(p.x-drag.startX,p.y-drag.startY)>5)drag.moved=true;
+ // The entire page fits the stage. Keep the strip in reach without scrolling the board.
+ piece.style.left=Math.max(0,Math.min(g.stage.clientWidth-g.pw,p.x-drag.dx))+'px';
+ piece.style.top=Math.max(0,Math.min(g.stage.clientHeight-piece.offsetHeight,p.y-drag.dy))+'px';
 }
 function endPoemFourteenDrag(e){
  const drag=poem14Drag;if(!drag||drag.pointerId!==e.pointerId)return;
- const g=poemFourteenGeometry(),r=g.stage.getBoundingClientRect(),piece=app.querySelector('[data-piece="'+drag.id+'"]');piece.classList.remove('dragging');poem14Drag=null;
+ if(Number.isFinite(e.clientX)&&Number.isFinite(e.clientY))movePoemFourteenDrag(e);
+ const g=poemFourteenGeometry(),piece=app.querySelector('[data-piece="'+drag.id+'"]');piece.classList.remove('dragging');poem14Drag=null;
+ const left=parseFloat(piece.style.left),top=parseFloat(piece.style.top),pos=poem14.pile.find(p=>p.id===drag.id);
+ const targetTop=g.top+poem14Cuts[drag.id]/poem14Width*g.pw,tolerance=Math.min(20,Math.max(10,piece.offsetHeight*.35));
+ if(Math.abs(top-targetTop)<=tolerance&&Math.abs(left-g.left)<=24){dropPoemFourteen(drag.id,drag.id);return}
  if(!drag.moved){selectPoemFourteen(drag.id);return}
  poem14.selected=null;
- const left=parseFloat(piece.style.left),top=parseFloat(piece.style.top),pos=poem14.pile.find(p=>p.id===drag.id);
  pos.x=(left-g.left+18)/g.pw;pos.y=Math.max(0,Math.min(1,(top-g.pileTop)/(g.height-piece.offsetHeight-12)));pos.angle=0;
  // Keep a freely moved strip where it was released, above the other loose strips.
  poem14.pile=poem14.pile.filter(p=>p.id!==drag.id);poem14.pile.push(pos);
- const targetTop=g.top+poem14Cuts[drag.id]/poem14Width*g.pw,tolerance=Math.min(18,Math.max(8,piece.offsetHeight*.25));
- if(Math.abs(top-targetTop)<=tolerance&&Math.abs(left-g.left)<=24){dropPoemFourteen(drag.id,drag.id);return}
  layoutPoemFourteen();
 }
 function cancelPoemFourteenDrag(){
@@ -109,7 +113,7 @@ function drawPoemFourteenVictory(time){
  drawBrecenaPortraitLegs(3);drawPortraitBody(3,time,{hands:{1:[11,21],'-1':[-9,24]},gripSides:[1]});drawFace(3,0,people[3].skin,true,false,false,.6);
  rect(8,9,10,15,'#543748');line([[8,9],[8,24]],'#bc985e',.8);avLabel("L'IMPERIU",13,13,'#e7d29d',1.25);avLabel('DE LES',13,16,'#e7d29d',1.2);avLabel('LLOMBES',13,19,'#e7d29d',1.25);drawHand(11,21,people[3].skin,-1,true);ctx.restore();drawHuntConfetti(time);
 }
-function showPoemFourteenVictory(){
+function showPoemFourteenVictory(){globalThis.musicCue?.('poem');
  if(typeof completeMinigame==='function'&&completeMinigame('poem'))return;
  miyaresProgress={...miyaresProgress,time:'16:20'};
  if(poem14Resize){poem14Resize.disconnect();poem14Resize=null}poem14Drag=null;
@@ -117,7 +121,7 @@ function showPoemFourteenVictory(){
 }
 scenarios.toLlames={title:'Camino a Llames de Parres',time:'16:40',gameDate:'2026-07-11',validate:s=>Number.isFinite(s.savedAt)&&s.keyPieces===5,resume:startLlamesWalk};
 scenarios.llamesPosada={title:'Llames de Parres · La Posada de la Venta',time:'16:40',gameDate:'2026-07-11',validate:s=>Number.isFinite(s.savedAt)&&s.keyPieces===5,resume:showLlamesPosadaEntrance};
-function startLlamesWalk(){
+function startLlamesWalk(){globalThis.musicCue?.('llamesWalk');
  miyaresProgress={...miyaresProgress,time:'16:40'};
  specialScene('Pilo','Toy reventao, mañana cojo el bus en Cangas de Onís.',drawLlamesWalk,[['IR A LA POSADA',showLlamesPosadaEntrance],['GUARDAR',()=>saveLlamesCheckpoint('toLlames')]],true,'miyares-walk',235);
  app.querySelector('.speech').dataset.speaker='4';const controls=app.querySelector('.story-buttons');controls.hidden=true;
@@ -140,7 +144,7 @@ function drawLlamesWalk(time){
  for(const [i,id] of [2,1,3,4,0].entries()){const x=34+i*29;drawAmandiHiker(id,x,ground(x),.76,1,time>=8000?0:t,id===4&&time<4000?[.4,1,.6,0][Math.floor(t/110)%4]:0)}
 
 }
-function showLlamesPosadaEntrance(){showLlamesIntro(0)}
+function showLlamesPosadaEntrance(){globalThis.musicCue?.('llames');showLlamesIntro(0)}
 
 function saveLlamesCheckpoint(scenario){
  try{localStorage.setItem(saveKey,JSON.stringify([{scenario,time:'16:40',gameDate:'2026-07-11',keyPieces:5,savedAt:Date.now()},...readSavedGames()]));app.querySelector('.save-feedback').textContent='Partida guardada.'}catch(error){app.querySelector('.save-feedback').textContent=saveFailureMessage(error)}

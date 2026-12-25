@@ -1,5 +1,5 @@
 // Escenario 6.3: second boar, blueberries, and the church-key departure gate.
-function showAnayoDessertIntro(step){
+function showAnayoDessertIntro(step){globalThis.musicCue?.('bar');
  specialScene('Jose',step?'Es un buen momento para comernos los arándanos.':'Bueno, creo que ahora ya estoy bien, pero me tomaría un postre.',
   time=>drawAnayoDessertPortrait(time),[[step?'A CAMINAR':'HABLAR',()=>step?finishAnayoSecondMeal():showAnayoDessertIntro(1)]],true,'anayo-portrait',180);
 }
@@ -49,7 +49,10 @@ function tickAnayoFollowers(now,dt){
   const goal=anayoFollowPoint((i+1)*25),dx=goal.x-f.x,dy=goal.y-f.y,d=Math.hypot(dx,dy),step=Math.min(d,dt*.12);
   if(d>.5){f.x+=dx*step/d;f.y+=dy*step/d;if(Math.abs(dx)>.1)f.dir=Math.sign(dx);f.walk=still.matches?0:Math.sin(now/110)*1.5}else f.walk=0;
  }
- if(anayo.enterAtriumPending&&anayoFollowersReady()){anayo.enterAtriumPending=false;showAnayoBerries()}
+ if(anayo.enterAtriumPending){
+  if(anayo.zone!==6||anayo.churchInside||anayoTarget)anayo.enterAtriumPending=false;
+  else if(!anayoChoices&&anayoFollowersReady()){anayo.enterAtriumPending=false;showAnayoBerries()}
+ }
 }
 function anayoFollowersReady(){return anayo.followers?.every((f,i)=>{const goal=anayoFollowPoint((i+1)*25);return Math.hypot(f.x-goal.x,f.y-goal.y)<2})}
 function requestAnayoAtrium(){
@@ -60,7 +63,8 @@ function requestAnayoAtrium(){
  }],['VOLVER',()=>anayoSay('')]]);
 }
 function showAnayoBerries(){
- anayo.enterAtriumPending=false;anayoChoices=null;anayoSelected=null;anayoTarget=null;
+ anayo.enterAtriumPending=false;
+ if(anayo.zone!==6||anayo.churchInside)return;anayoChoices=null;anayoSelected=null;anayoTarget=null;
  anayo.berryStage='entering';anayo.berryStarted=gameNow();anayo.berriesInAtrium=false;
  anayo.berryWalkers=[{id:2,x:anayo.zone*200+anayo.x,y:anayo.y,route:0},...(anayo.followers??[]).map(f=>({id:f.id,x:f.x,y:f.y,route:0}))];
  anayoCamera=1200;mountAnayo();
@@ -104,7 +108,7 @@ function tryAnayoDeparture(){
  if(!anayo.churchKeyCompleted||anayo.keyPieces!==5){if(screen!=='anayo')returnAnayoAtrium();anayoSay('Jose: Antes de seguir a Miyares, tenemos que completar la misión de la llave dentro de la iglesia.');return}
  showAnayoMiyaresTransition();
 }
-function showAnayoMiyaresTransition(){
+function showAnayoMiyaresTransition(){globalThis.musicCue?.('miyares');
  if(!anayo.churchKeyCompleted||anayo.keyPieces!==5||!anayo.berriesEaten||!anayo.secondMealFinished||anayo.phase!==3)return;
  startMiyaresWalk();
 }

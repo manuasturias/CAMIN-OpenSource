@@ -35,7 +35,7 @@ function drawStaffTrail(time,hasStaff){
  }
  ctx.restore();
 }
-function showStaffTrail(hasStaff){
+function showStaffTrail(hasStaff){globalThis.musicCue?.('trail');
  const end=hasStaff?staffWalkEnd:staffHelpTime;
  specialScene('Los cinco amigos por el Camín','',time=>{
   const frame=still.matches?(hasStaff?5600:end):Math.min(time,end);
@@ -45,7 +45,7 @@ function showStaffTrail(hasStaff){
  controls.hidden=true;
  sceneCue={delay:end,action:hasStaff?showAltoDeLaCruz:()=>{controls.hidden=false}};
 }
-function offerPiloStaff(){
+function offerPiloStaff(){globalThis.musicCue?.('trail');
  specialScene('Jose','Pilo, creo que te vendría bien un bastón para el Camín ¿te preparo uno?',closePortrait.bind(null,2),[
   ['SÍ',()=>showStaffCraft(false)],['NO',()=>showStaffTrail(false)]
  ]);
@@ -109,7 +109,7 @@ function drawStaffWorkshop(){
  tree(18,106,true);tree(182,107,true);
  rect(0,109,200,29,'#465e49');
 }
-function showStaffCraft(carving){
+function showStaffCraft(carving){globalThis.musicCue?.('staff');
  const stage=staffStages[Number(carving)];
  const buttons=stage.choices.map(([id,reply])=>[staffTools[id][0],()=>showStaffOutcome(carving,id,reply)]);
  specialScene(stage.title,stage.instruction,()=>{
@@ -135,7 +135,7 @@ function givePiloStaff(){
   drawHand(106,85,people[2].skin,-1,true,1.55);drawHand(105,97,people[4].skin,1,true,1.55);
  },[['GUARDAR',()=>saveTrailCheckpoint('staffVictory')],['CONTINUAR',()=>showStaffTrail(true)]]);
 }
-function showAltoDeLaCruz(){
+function showAltoDeLaCruz(){globalThis.musicCue?.('ascent');
  specialScene('Alto la Cruz','',()=>{
   mountains(200,138,true);
   poly([[28,117],[108,20],[126,31],[196,116]],'#4a6660');
@@ -147,7 +147,7 @@ function showAltoDeLaCruz(){
   for(const [i,id] of staffHikers.entries())figure(id,24+i*29,132,.7,1,false,0,id===4?{staff:true,time:0}:null);
  },[['GUARDAR',()=>saveTrailCheckpoint('alto')],['COMENZAR LA ASCENSIÓN',chooseAscentHiker]],false);
 }
-function showStaffOutcome(carving,id,reply){
+function showStaffOutcome(carving,id,reply){globalThis.musicCue?.('staff');
  const success=id==='knife';
  const label=success?(carving?'¡BASTÓN CONSEGUIDO!':'VAMOS A TALLAR'):'PRUEBA OTRA VEZ';
  const next=success?(carving?givePiloStaff:()=>showStaffCraft(true)):()=>showStaffCraft(carving);

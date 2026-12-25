@@ -14,7 +14,7 @@ const hide16Places=[
 ];
 function validHide16(s){return s&&Array.isArray(s.visited)&&s.visited.length<=30&&s.visited.every(k=>/^(-1|[0-8]):[0-2]$/.test(k))&&Number.isInteger(s.zone)&&s.zone>=-1&&s.zone<=9&&(s.zone<9||new Set(s.visited).size>=5)&&Number.isFinite(s.x)&&s.x>=0&&s.x<=200&&Number.isFinite(s.y)&&s.y>=132&&s.y<=172}
 function hide16Snapshot(){return {visited:[...hide16.visited],zone:llames.zone,x:llames.x,y:llames.y,dir:llames.dir,callCount:hide16.callCount,caveInside:hide16.caveInside===true}}
-function showHide16Intro(step=0){
+function showHide16Intro(step=0){globalThis.musicCue?.('hide');
  setLlamesChapter('hideIntro',step);llames.night=false;
  specialScene('Pilo',step?'Yo ya no puedo más, voy a buscar un sitio donde esconderme y poder ver el Tik Tak a gusto, que tengo un mono que flipas.':'Madre mía, acabo de despertar y ya está Mariño buscándome pa entrevistarme pal dichoso documental.',t=>{drawPiloBed(0);rect(0,0,200,180,'rgba(249,231,173,.14)')},[[step?'ESCÓNDETE DE MARIÑO':'ESTOY HARTO',()=>step?startHide16():showHide16Intro(1)]],true,'anayo-portrait',180);
 }
@@ -48,7 +48,9 @@ interactLlames=function(spot,verb){
  }
  const key=spot.id.slice(5);
  if(verb==='Examinar'){llamesSay('Pilo: '+spot.name+'. Ahí puedo esconderme mientras pasa Mariño.');return}
- hide16.hidden=true;hide16.called=false;hide16.passing={start:gameNow(),duration:4800,approach:hide16.callCount%2===0?1:-1,key,line:hide16DocumentaryLine(hide16.callCount++),x:llames.zone*200+spot.x,zone:llames.zone};llamesChoices=[];llamesSelected=null;llamesSay('',[]);
+ // Anchor the search to the visible screen, not to the hiding place near an edge.
+ const camera=Math.max(-200,Math.min(llamesMaxZone()*200,llames.zone*200+llames.x-100));
+ hide16.hidden=true;hide16.called=false;hide16.passing={start:gameNow(),duration:4800,left:camera-24,right:camera+224,key,line:hide16DocumentaryLine(hide16.callCount++),x:llames.zone*200+spot.x,zone:llames.zone};llamesChoices=[];llamesSelected=null;llamesSay('',[]);
 };
 const hide16BaseTick=tickLlames;
 tickLlames=function(now,elapsed){
@@ -62,13 +64,18 @@ tickLlames=function(now,elapsed){
 };
 const hide16BaseSave=saveLlames;
 saveLlames=function(){if(llames.hideMode){if(!hide16.hidden&&!llamesTarget)saveLlamesChapter();return}hide16BaseSave()};
+function hide16SearchPosition(pass,now){
+ const age=Math.max(0,Math.min(1,(now-pass.start)/pass.duration));
+ // Enter from the left, leave at the right, then return from the right.
+ const dir=age<.5?1:-1,t=age<.5?age*2:(1-age)*2;
+ return {x:pass.left+(pass.right-pass.left)*t,dir};
+}
 const hide16BaseGroup=drawLlamesWalkGroup;
 drawLlamesWalkGroup=function(now){
  if(!llames.hideMode){hide16BaseGroup(now);return}
- // Mariño searches the terrace, and walks past every hiding place without seeing Pilo.
- const pass=hide16.passing,age=pass?Math.max(0,Math.min(1,(now-pass.start)/pass.duration)):0;
- const marinoX=pass?pass.x+pass.approach*(78-156*age):400+100+Math.sin(now/1900)*57;
- figure(0,marinoX,158,.87,pass?-pass.approach:Math.cos(now/1900)>0?1:-1,false,Math.sin(now/110)*1.5,{plain:true,noPack:true});
+ // Mariño walks across the entire visible scene in both directions.
+ const pass=hide16.passing,search=pass?hide16SearchPosition(pass,now):{x:400+100+Math.sin(now/1900)*57,dir:Math.cos(now/1900)>0?1:-1};
+ figure(0,search.x,158,.87,search.dir,false,Math.sin(now/110)*1.5,{plain:true,noPack:true});
  if(llames.zone===9&&hide16.caveInside){ctx.save();ctx.translate(1800,0);llamesConfetti(now);ctx.restore()}
 };
 const hide16BaseZone=drawLlamesZone;
@@ -95,7 +102,7 @@ function drawHide16Cave(now,top,bottom){
  line([[0,llamesRoadY(1800)],[30,llamesRoadY(1830)],[65,143],[109,145]],'#c3b397',19);
  for(let i=0;i<11;i++){const x=76+Math.sin(now/600+i*3)*38,y=91+i%4*10+Math.cos(now/500+i)*6,w=3+Math.sin(now/85+i)*2;poly([[x-6,y+2],[x-w,y-3],[x,y],[x+w,y-3],[x+6,y+2],[x,y+1]],'#7c8085')}
 }
-function showHide16Reward(restored=false){
+function showHide16Reward(restored=false){globalThis.musicCue?.('hide');
  if(restored!==true&&(!llames.hideMode||llames.zone!==9||!hide16.caveInside||hide16.visited.length<5))return;
  if(typeof completeMinigame==='function'&&completeMinigame('hide'))return;
  llames.hideMode=false;setLlamesChapter('hideReward');

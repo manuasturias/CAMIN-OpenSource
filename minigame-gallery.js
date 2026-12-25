@@ -104,7 +104,7 @@ function bindMinigameScroll(){
   if(e.target===thumb)drag={y:e.clientY,scroll:list.scrollTop};
   else{const box=thumb.getBoundingClientRect();list.scrollBy({top:e.clientY<box.top?-step():step(),behavior:'instant'})}
  };
- rail.onpointermove=e=>{if(!drag)return;const travel=rail.clientHeight-thumb.offsetHeight;if(travel>0)list.scrollTop=drag.scroll+(e.clientY-drag.y)/travel*(list.scrollHeight-list.clientHeight)};
+ rail.onpointermove=e=>{if(!drag)return;const travel=(rail.clientHeight-thumb.offsetHeight)*rail.getBoundingClientRect().height/rail.offsetHeight;if(travel>0)list.scrollTop=drag.scroll+(e.clientY-drag.y)/travel*(list.scrollHeight-list.clientHeight)};
  rail.onpointerup=rail.onpointercancel=rail.onlostpointercapture=()=>{drag=null};
  rail.onkeydown=e=>{const amount={ArrowDown:60,ArrowUp:-60,PageDown:step(),PageUp:-step(),Home:-list.scrollHeight,End:list.scrollHeight}[e.key];if(amount!==undefined){e.preventDefault();move(amount)}};
  if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(()=>{if(!list.isConnected){observer.disconnect();return}update()});observer.observe(list);observer.observe(list.querySelector('.gallery-grid'))}
@@ -117,7 +117,10 @@ function launchMinigameReplay(id){
  gallerySession=crypto.randomUUID?.()||String(Date.now())+Math.random();
  app.innerHTML='<p class="replay-loading" role="status">Preparando minijuego…</p>';
  const frame=document.createElement('iframe');frame.className='replay-frame';frame.title=game.name;frame.allow='fullscreen';
- const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('replay',id);url.searchParams.set('replaySession',gallerySession);if(soundEnabled)url.searchParams.set('replaySound','1');frame.src=url.href;
+ const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('replay',id);url.searchParams.set('replaySession',gallerySession);if(soundEnabled){
+  url.searchParams.set('replaySound','1');
+  url.searchParams.set('levels',[caminMix.master,caminMix.fx,caminMix.music].join(','));
+ }frame.src=url.href;
  galleryFrame=frame;frame.onload=()=>app.querySelector('.replay-loading')?.remove();app.append(frame);
 }
 function showMinigameResult(outcome){
@@ -149,7 +152,7 @@ function endMinigameReplay(outcome){
 }
 function bootMinigameReplay(){
  const replay=window.caminReplayContext;if(!replay)return false;
- if(!replay.isolated){app.innerHTML='<p>No se pudo iniciar una repetición segura. Vuelve a la galería.</p>';return true}
+ if(!replay.isolated){endMinigameReplay('quit');return true}
  const game=minigameCatalog.find(game=>game.id===replay.id);if(!game){endMinigameReplay('quit');return true}
  // Synthetic chapter context exists only inside this disposable frame.
  brecena={phase:5,zone:5,x:100,y:145,dir:1,items:[],keyPieces:4,night:true,morning:false,following:false,toSietes:false};
@@ -161,6 +164,9 @@ function bootMinigameReplay(){
  const originalOver=gameOverScene;gameOverScene=function(...args){const result=originalOver(...args);queueMicrotask(()=>endMinigameReplay('lost'));return result};
  const originalSpecial=specialScene;
  specialScene=function(title,...args){const result=originalSpecial(title,...args);if(String(title).toUpperCase()==='GAME OVER')queueMicrotask(()=>endMinigameReplay('lost'));return result};
+ const levels=new URLSearchParams(location.search).get('levels')?.split(',').map(Number);
+ if(levels?.length===3&&levels.every(n=>Number.isInteger(n)&&n>=0&&n<=100))
+  [caminMix.master,caminMix.fx,caminMix.music]=levels;
  if(new URLSearchParams(location.search).get('replaySound')==='1')window.addEventListener('pointerdown',()=>setGameSound(true),{once:true,capture:true});
  try{game.entry()}catch(error){console.error('No se pudo iniciar el minijuego',game.id,error);endMinigameReplay('quit')}
  return true;

@@ -48,10 +48,10 @@ function tickLlamesInside(now,elapsed){
 }
 function llamesConversation(lines,onEnd,index=0){llamesSay(lines[index],[[index===lines.length-1?'CONTINUAR':'HABLAR',()=>{if(index<lines.length-1)llamesConversation(lines,onEnd,index+1);else{llamesChoices=null;onEnd()}}]])}
 function talkLlamesReception(){
- if(llames.phase>=2){llamesSay('Recepcionista: Puedes subir, pero acuérdate de bajarme el carné.');return}
- if(llames.mustExit){llamesSay('Recepcionista: Anda, ve a buscar el carné. Aquí te espero.');return}
- if(llames.excuses===0){llamesConversation(['Miguel: He calculado las combinaciones: C(5,2) son diez posibilidades. Y si ordenamos a los cinco, tenemos ciento veinte permutaciones…','Recepcionista: Ya subieron y tan instalaos. Tengo los carnés de todos, pero me falta el tuyo.'],offerLlamesExcuse);return}
- llamesConversation(['Recepcionista: ¿Trajiste el carné, Miguel?'],offerLlamesExcuse);
+ if(llames.phase>=2){llamesSay('Señora: Puedes subir, pero acuérdate de bajarme el carné.');return}
+ if(llames.mustExit){llamesSay('Señora: Anda, ve a buscar el carné. Aquí te espero.');return}
+ if(llames.excuses===0){llamesConversation(['Miguel: He calculado las combinaciones: C(5,2) son diez posibilidades. Y si ordenamos a los cinco, tenemos ciento veinte permutaciones…','Señora: Ya subieron y tan instalaos. Tengo los carnés de todos, pero me falta el tuyo.'],offerLlamesExcuse);return}
+ llamesConversation(['Señora: ¿Trajiste el carné, Miguel?'],offerLlamesExcuse);
 }
 const llamesExcuseLines=['Voy buscar el carné que lo tengo en la mochila afuera.','Ay, qué tonto, es que me entretuve hablando con los turistas y se me olvidó.','No encuentro la mochila, me la debieron de subir los amigos. Ya se lo bajo ahora.'];
 const llamesAbsurdExcuses=[
@@ -61,14 +61,14 @@ const llamesAbsurdExcuses=[
 ];
 function offerLlamesExcuse(){
  const round=llames.excuses;if(round>=3)return;
- const options=llamesAbsurdExcuses[round].map(([label,reply])=>[label,()=>llamesSay('Recepcionista: '+reply,[['VOLVER A INTENTAR',offerLlamesExcuse]])]);
+ const options=llamesAbsurdExcuses[round].map(([label,reply])=>[label,()=>llamesSay('Señora: '+reply,[['VOLVER A INTENTAR',offerLlamesExcuse]])]);
  options.splice([1,2,0][round],0,[llamesExcuseLines[round],giveLlamesExcuse]);llamesSay('',options);
 }
 function giveLlamesExcuse(){
  const next=llames.excuses+1;if(next>3||llames.mustExit)return;
  llames.excuses=next;llamesChoices=null;
- if(next<3){llames.mustExit=true;llamesSay(next===1?'Recepcionista: Pues ve a por él y me lo traes.':'Recepcionista: ¡Ay, Miguel! A ver si esta vez no te entretienes.',[['SALIR',leaveLlamesReception]]);return}
- llamesConversation(['Recepcionista: ¡Anda, sube de una vez! Pero bájame el carné en cuanto encuentres la mochila.'],()=>{llames.phase=2;llames.hintUsed=false;llames.mustExit=false;llamesSay('');playEffect('success')});
+ if(next<3){llames.mustExit=true;llamesSay(next===1?'Señora: Pues ve a por él y me lo traes.':'Señora: ¡Ay, Miguel! A ver si esta vez no te entretienes.',[['SALIR',leaveLlamesReception]]);return}
+ llamesConversation(['Señora: ¡Anda, sube de una vez! Pero bájame el carné en cuanto encuentres la mochila.'],()=>{llames.phase=2;llames.hintUsed=false;llames.mustExit=false;llamesSay('');playEffect('success')});
 }
 function interactLlamesInside(spot,verb){
  playEffect('tap');
@@ -88,6 +88,7 @@ function interactLlamesInside(spot,verb){
  }
  if(spot.id==='roomsSign'){
   if(llames.phase<2){llamesSay('Miguel: Tengo que terminar el check in antes de subir.');return}
+  if(llames.volvoPlatePhotographed!==true){llamesSay('Miguel: Creo haber visto algo raro cerca de la iglesia. Voy a echar un vistazo.');return}
   Object.assign(llames,{room:'upstairs',insideZone:1,x:156,y:160,dir:-1});resetLlamesInterior();if(llames.walkStage==='returning')finishLlamesWalk();return;
  }
  if(spot.id==='bedroomExit'){enterLlamesReception();return}
@@ -97,7 +98,7 @@ function interactLlamesInside(spot,verb){
  llamesSay({sink:'Miguel se lava las manos.',toilet:'Miguel: Ahora mismo no hace falta.',shower:'Miguel: Una ducha va a venir de maravilla después de tanto caminar.',bedroomBed:'Miguel: Pilo ya se adelantó a descansar.'}[spot.id]??'');
 }
 function finishLlamesBell(){
- if(llames.phase<2&&!llames.mustExit)talkLlamesReception();else llamesSay(llames.phase>=2?'Recepcionista: Puedes subir. ¡Y no te olvides del carné!':'Recepcionista: Ve a buscar el carné, Miguel.');
+ if(llames.phase<2&&!llames.mustExit)talkLlamesReception();else llamesSay(llames.phase>=2?'Señora: Puedes subir. ¡Y no te olvides del carné!':'Señora: Ve a buscar el carné, Miguel.');
 }
 function drawLlamesInside(now){
  const box=ctx.canvas.getBoundingClientRect();if(!box.width||!box.height)return;const {height,yScale,top,bottom}=anayoViewport(box);if(ctx.canvas.height!==Math.round(height*density))ctx.canvas.height=Math.round(height*density);

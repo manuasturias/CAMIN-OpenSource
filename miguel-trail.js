@@ -5,13 +5,13 @@ const miguelTrailX={marino:67,miguel:131};
 const marinoSickTint='#a3b956';
 let miguelTrail;
 
-function showMiguelMinigameEntrance(){
+function showMiguelMinigameEntrance(){globalThis.musicCue?.('farts');
  specialScene('Mariño','Ya queda poco para llegar a Breceña, pero no sé si lo conseguiré. Miguel no para de tirarse pedos y voy a morir asfixiado.',drawMarinoWithStaff,[['CONTINUAR',showMiguelInstructions]]);
  const clock=document.createElement('time');
  clock.className='place';clock.textContent=trailSavePoints.miguelVictory.time;
  app.querySelector('.story-scene').append(clock);
 }
-function showMiguelInstructions(){
+function showMiguelInstructions(){globalThis.musicCue?.('farts');
  specialScene('Mariño','Debes ayudarme a esquivar los pedos de Miguel. Salta o agáchate para que no te alcancen. Sólo tienes 3 vidas.',drawMarinoWithStaff,[['¡VAMOS!',startMiguelTrail]]);
 }
 function drawMarinoWithStaff(time){
@@ -127,6 +127,6 @@ function showMiguelFinish(){
   drawAmandiHiker(1,131,112,1.1,1,0);drawAmandiHiker(0,67,112,1.1,1,0);
  },[['¡CONSEGUIDO!',showMiguelReward]],false,'staff-trail');
 }
-function showMiguelReward(){
+function showMiguelReward(){globalThis.musicCue?.('farts');
  specialScene('Mariño','¡Genial! Gracias a ti, todavía soy capaz de respirar.',marinoPhotoCelebration(),[['GUARDAR',()=>saveTrailCheckpoint('miguelVictory')],['CONTINUAR',showBlueberryTrail]],true,'bus-prize');
 }

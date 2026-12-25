@@ -25,7 +25,7 @@ function drawSalsaRoad(time){
  const colors=['#aa3441','#407d9b','#d9c8a4','#64816d'];for(let i=0;i<5;i++){const xx=((time*(.025+i*.004)+i*63)%290)-45,yy=i%2?Math.min(h-15,lane+23):170;ctx.save();ctx.translate(xx,yy);ctx.scale(i%2?1.05:.78,i%2?1.05:.78);poly([[-19,0],[-13,-3],[-7,-10],[7,-10],[14,-3],[21,0],[22,9],[-20,9]],colors[i%4]);poly([[-6,-8],[6,-8],[11,-2],[-11,-2]],'#263e4d');line([[1,-8],[2,-2]],'#a4bdc4',.6);line([[-16,1],[18,1]],'#ffffff55',.7);for(const wheel of [-12,13]){river18Circle(wheel,9,4,'#202b34');river18Circle(wheel,9,1.8,'#a3afb0')}rect(18,2,3,2,'#fff0bd');rect(-19,2,2,2,'#ee6d62');ctx.restore()}
 
 }
-function showBusJourney(){
+function showBusJourney(){globalThis.musicCue?.('bus');
  specialScene('Autobús en la autopista','',drawSalsaRoad,[
   ['GUARDAR',()=>avilesSave(app.querySelector('.save-feedback'))],
   ['CONTINUAR',showBusIntro]
@@ -118,13 +118,13 @@ function drawSleepArc(angle,zone){
  const x=cx+Math.cos(a)*radius,y=cy+Math.sin(a)*radius;
  rect(x-2,y-2,4,4,'#fff2be');
 }
-function showBusIntro(){
+function showBusIntro(){globalThis.musicCue?.('bus');
  specialScene('Dentro del autobús','Rumbo a Xixón, Miguel tuvo la mala fortuna de sentarse al lado de Jose. Debes ayudar a Miguel a mantenerse despierto mientras aguanta una chapa monumental. ¿Estás preparado?',time=>{
   drawBusPair(time,(1+Math.sin(time/510))*14);
  },[['VAMOS',showBusInstructions]],false);
  app.querySelector('canvas').classList.add('bus-art');
 }
-function showBusInstructions(){
+function showBusInstructions(){globalThis.musicCue?.('bus');
  specialScene('Despierta a Miguel','Pulsa DESPIERTA cuando el indicador entre en la zona roja. Si pulsas fuera de la zona o dejas que Miguel se duerma, pierdes una vida. Solo tienes 3 vidas. Aguanta un minuto.',()=>{
   drawBusPair(0,22.5,0,12);
  },[['ENTENDIDO',startBusGame]]);
@@ -194,7 +194,7 @@ function showBusFailure(){
  ]);
  app.querySelector('canvas').classList.add('bus-art');
 }
-function showBusPrize(){
+function showBusPrize(){globalThis.musicCue?.('bus');
  if(typeof completeMinigame==='function'&&completeMinigame('bus'))return;
  specialScene('Miguel celebra tocando su guitarra','¡Lo conseguí! ¡Sobreviví a la chapa de Jose!',time=>{
   rect(0,0,200,138,'#182739');

@@ -84,6 +84,9 @@ function startAviles(save,arrive=false){
  avFollow={x:Math.max(10,av.x-marinoDistance*av.facing),y:Math.min(147,av.y+6),facing:av.facing};
  avCamera=Math.max(0,Math.min(avilesMax+12-viewWidth,av.x-100));
  mountAviles();
+ // A saved conversation has no serialized callbacks; reconstruct it from the mission step.
+ if(save&&av.step==='request')askForTicket();
+ else if(save&&av.step==='offer')askWithMoney();
  if(arrive)playEffect('engine');
 }
 function mountAviles(){
@@ -94,7 +97,11 @@ function mountAviles(){
   if(avilesBlocked())return;
   const box=event.currentTarget.getBoundingClientRect(),scale=box.width/viewWidth;
   const x=avCamera+(event.clientX-box.left)/scale,y=avTop+(event.clientY-box.top)/scale;
-  const spot=availableAvilesPlaces().filter(p=>Math.abs(p.x-x)<(p.id.startsWith('bus-')?29:13)&&y>=p.y-45&&y<=p.y+10)
+  const places=availableAvilesPlaces();
+  // The raven is drawn at (124,41) on a high branch; its standing point stays at (137,103).
+  // Keep the original trunk hit area as well, so either tap leads to the same interaction.
+  const perchedRaven=x>=110&&x<=139&&y>=28&&y<=54?places.find(p=>p.id==='raven'):null;
+  const spot=perchedRaven??places.filter(p=>Math.abs(p.x-x)<(p.id.startsWith('bus-')?29:13)&&y>=p.y-45&&y<=p.y+10)
    .sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
   if(spot)moveAviles(spot.x,Math.max(91,spot.y+2),spot.id);
   else if(y>=81)moveAviles(x,y);
@@ -254,6 +261,8 @@ function interactAviles(id,verb){
   if(av.step!=='jose'){sayAviles('El baño accesible ya está libre.');return}
   joseScene();return;
  }
+ if(id==='marino'&&verb==='Hablar'&&av.step==='request'){askForTicket();return}
+ if(id==='marino'&&verb==='Hablar'&&av.step==='offer'){askWithMoney();return}
  if(id==='marino'&&av.step!=='handoff'){sayAviles('Mariño: Sigue, sigue. Estoy grabando.');return}
  if(av.step==='change'||av.step==='ticket'){
   if(id==='tickets'){sayAviles('La máquina solo acepta tarjetas. El billete de 50 € no sirve aquí.');return}
@@ -319,7 +328,7 @@ function askForTicket(){
 function askWithMoney(){
  av.step='offer';
  chooseAviles('Mariño: Toma 50 € y te quedas con el cambio.',[
-  ['Por supuesto, por un colega hago lo que sea.',()=>{playEffect('paper');sayAviles('Pilo guarda el billete de 50 € en el bolsillo.');av.step='change';}],
+  ['Por supuesto, por un colega hago lo que sea.',()=>{av.step='change';playEffect('paper');sayAviles('Pilo guarda el billete de 50 € en el bolsillo.');}],
   ['Quédate el cambio tú.',()=>sayAviles('Mariño: Piénsatelo bien, Pilo.',askWithMoney)],
   ['Con cincuenta euros no llega.',()=>sayAviles('Mariño: Llega de sobra. Te quedas con lo que sobre.',askWithMoney)]
  ]);

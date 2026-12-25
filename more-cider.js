@@ -4,7 +4,7 @@ function ciderControlBottle(action){
 }
 let ciderRun;
 const ciderBottleIcon='<path d="M10 2h4v5l3 4v10H7V11l3-4zM10 3h4M7 14h10"/>';
-function showCiderIntro(step=0){
+function showCiderIntro(step=0){globalThis.musicCue?.('cider');
  const lines=[
   'Tamos más secos que un bocadillo de polvorones. Ya va siendo hora de remojar el gaznate.',
   'Tengo que llevar a la mesa de la terraza todas las botellas de sidra necesarias para emborrachar a Pilo.',
@@ -177,12 +177,12 @@ function drawDrunkPilo(time,church=false){
   ctx.beginPath();ctx.arc(105+Math.sin(i+age*5)*10,57-age*30,1+age*2,0,Math.PI*2);ctx.strokeStyle='#c8e8db';ctx.lineWidth=.6;ctx.stroke();
  }
 }
-function showSleepCider(){
+function showSleepCider(){globalThis.musicCue?.('chapel');
  specialScene('Pilo','Creeeo que Jano no ha podío seguirme el riiitmo… Hip. Lo han llevao a la furgo a dormir la mona. Yo voy a dar una vueltecina por el pueblo… pa despejarme.',time=>drawDrunkPilo(time),[['DAR UN PASEO',()=>{
   brecena.night=true;brecena.zone=7;brecena.x=95;brecena.y=158;brecena.following=false;mountBrecena();
  }]]);
 }
-function showNightChurch(){
+function showNightChurch(){globalThis.musicCue?.('chapel');
  specialScene('Pilo','Qué raaaaro… Hip. Juraría que antes taba cerrada con llave. Voy a ver qué pasa aquí dentro…',time=>drawDrunkPilo(time,true),[['INVESTIGAR',()=>{
   showStatueAccident();
  }]]);

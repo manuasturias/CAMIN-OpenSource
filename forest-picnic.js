@@ -19,7 +19,7 @@ const picnicMeals=[
  ['fabada','#eac777','#597443'],
  ['sausages','#f0a247','#d86d31']
 ];
-function showForestPicnic(){
+function showForestPicnic(){globalThis.musicCue?.('picnic');
  specialScene('Intermedio para comer','Ñam, ñam, ñam…',time=>{
   drawPicnicMeal(still.matches?picnicDuration:Math.min(time,picnicDuration),true);
  },[['CONTINUAR',showPicnicDeparture]],false,'picnic-scene',picnicArtHeight);
@@ -29,12 +29,12 @@ function showForestPicnic(){
  copy.replaceChildren(typed);
  addPicnicClock();
 }
-function showPicnicDeparture(){
+function showPicnicDeparture(){globalThis.musicCue?.('picnic');
  specialScene('Mariño','Me voy a dar una vuelta a ver si grabo algunas tomas, enseguida vuelvo.',
   time=>closePortrait(0,time,true),[['CONTINUAR',showPicnicConversation]]);
  app.querySelector('.speech').dataset.speaker='0';
 }
-function showPicnicConversation(){
+function showPicnicConversation(){globalThis.musicCue?.('picnic');
  let lineIndex=0, speaker=-1;
  specialScene('Intermedio para comer','',time=>{
   drawPicnicMeal(still.matches?0:time,false,speaker,time);
@@ -219,7 +219,7 @@ function drawPicnicFood(meal,x,y){
  }
  ctx.restore();
 }
-function showPicnicFarewell(){
+function showPicnicFarewell(){globalThis.musicCue?.('picnic');
  specialScene('Mariño','¿Qué pasa, por qué os habéis callado todos de repente? ¿Ya terminásteis de comer? Pues vamos caminando pa Amandi.',time=>closePortrait(0,time,true),[['GUARDAR',()=>saveTrailCheckpoint('picnicEnd')],['A CAMINAR',showWalkToAmandi]],true,'picnic-farewell');
  addPicnicClock('picnicEnd');
  app.querySelector('.speech').dataset.speaker='0';

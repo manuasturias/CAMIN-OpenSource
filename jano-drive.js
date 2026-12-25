@@ -1,7 +1,7 @@
 const janoDriveDuration=60000;
 const janoDriveLength=2500;
 let janoDrive;
-function showJanoDriveInstructions(){
+function showJanoDriveInstructions(){globalThis.musicCue?.('drive');
  playEffect('engine');
  statueScene('Jano','¡A Llames y luego a por el cordero! Usa las flechas para conducir. Acelera, frena en las curvas y esquiva el tráfico. Tienes tres golpes y un minuto para llegar. Cada diez segundos cruza un animal: esquívalo o frena para dejarlo pasar.',t=>brecenaClose(5,t,6),[['¡GAS A FONDO!',startJanoDrive]],true);
 }
@@ -228,14 +228,14 @@ function drawJanoDelivery(time,finished=false){
  }
  if(finished||give>=1)drawTinyBag(129,114,.8);
 }
-function showJanoDelivery(){
+function showJanoDelivery(){globalThis.musicCue?.('drive');
  if(typeof completeMinigame==='function'&&completeMinigame('drive'))return;
  setJanoChapterTime('11:00');
  playEffect('success');
  statueScene('Llames','',t=>drawJanoDelivery(t),[],false);
  sceneCue={delay:9000,action:()=>showDeliveryDialogue(0)};
 }
-function showDeliveryDialogue(step){
+function showDeliveryDialogue(step){globalThis.musicCue?.('drive');
  setJanoChapterTime('11:00');
  const dialogue=[
   ['Jano','Aquí te dejo esta maravilla de parte de Pilo.'],
@@ -255,7 +255,7 @@ function showDeliveryDialogue(step){
  speech.before(row);row.append(speaker,speech);
 
 }
-function showJanoFarewell(){
+function showJanoFarewell(){globalThis.musicCue?.('drive');
  const departureEnd=5000,roadEnd=9000,irisEnd=10500,finish=13500;
  let engineStarted=false;
  statueScene('','',time=>{
@@ -336,13 +336,13 @@ function drawJanoHorizon(t,time){
  rect(-13,-12,26,11,'#929fa5');rect(-13,-7,3,5,'#be5c4c');rect(10,-7,3,5,'#be5c4c');
  rect(-14,0,28,2,'#656e73');rect(-4,-3,8,3,'#dfd6b5');ctx.restore();
 }
-function showSietesTransition(fadeIn=false){
+function showSietesTransition(fadeIn=false){globalThis.musicCue?.('sietes');
  setJanoChapterTime('10:10');
  Object.assign(brecena,{morning:false,night:false,toSietes:true,chapterTime:'10:10',phase:5,intro:false,following:false,zone:6,x:98,y:166,dir:-1});
  brecenaBirdStart=gameNow();mountBrecena();
  if(fadeIn===true){brecenaFadeStart=gameNow();drawBrecena(gameNow())}
 }
-function showLauraFarewell(step=0){
+function showLauraFarewell(step=0){globalThis.musicCue?.('sietes');
  const lines=[
   ['Laura','Bueno chicos, espero que hayáis dormido bien. Los ronquidos se oían desde aquí abajo, je, je.'],
   ['Pilo','Muchas gracias por todo, Laura, el desayuno estaba buenísimo. Nos vemos el año que viene.'],
@@ -365,7 +365,7 @@ function sietesWalkCamera(time){
  const t=Math.max(0,Math.min(time,8000));
  return t<6000?600-547*t/6000:53*(1-(t-6000)/2000);
 }
-function showWalkToSietes(){
+function showWalkToSietes(){globalThis.musicCue?.('sietes');
  const duration=8000,spacing=29;
  statueScene('','Los cinco amigos dejan atrás Breceña rumbo a Sietes.',time=>{
   const t=Math.min(time,duration),camera=sietesWalkCamera(t);
@@ -406,6 +406,6 @@ function showWalkToSietes(){
   buttons.hidden=false;sceneDraw(duration);
  }};
 }
-function showMinigameTwelveEntrance(){
+function showMinigameTwelveEntrance(){globalThis.musicCue?.('vitor');
  showVitorQuizIntro();
 }

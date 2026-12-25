@@ -5,7 +5,7 @@ let llames,llamesTarget=null,llamesSelected=null,llamesChoices=null,llamesCamera
 scenarios.llames={title:s=>s.room==='reception'?'Llames · Recepción':s.room==='upstairs'?['Llames · Baño','Llames · Habitación','Llames · Cama de Miguel'][s.insideZone]:'Llames',time:s=>llamesClock(s),gameDate:'2026-07-11',validate:s=>Number.isFinite(s.savedAt)&&[5,6].includes(s.keyPieces)&&[0,1,2,3].includes(s.phase)&&Number.isInteger(s.zone)&&s.zone>=-1&&s.zone<9&&Number.isFinite(s.x)&&s.x>=8&&s.x<=192&&Number.isFinite(s.y)&&s.y>=132&&s.y<=172&&(!s.room||['outside','reception','upstairs'].includes(s.room))&&(s.excuses===undefined||[0,1,2,3].includes(s.excuses))&&(s.room!=='upstairs'||s.phase>=2&&[0,1,2].includes(s.insideZone))&&(s.volvoPlatePhotographed===undefined||typeof s.volvoPlatePhotographed==='boolean')&&(s.windowOpen===undefined||typeof s.windowOpen==='boolean')&&Array.isArray(s.consulted)&&s.consulted.every(id=>llamesFriends.includes(id)),resume:startLlames};
 // Older arrival checkpoints now lead into Miguel's introduction.
 scenarios.llamesPosada.time='18:30';scenarios.llamesPosada.resume=()=>showLlamesIntro(0);
-function showLlamesIntro(step=0){
+function showLlamesIntro(step=0){globalThis.musicCue?.('llames');
  specialScene('Miguel',step?'Hay una habitación pa dos y otra pa tres. ¿Cómo las dividimos?':'Pues ya estamos en Llames y tenemos que decidir quién duerme con quién.',time=>drawLlamesMiguelPortrait(time),[[step?'A DEBATIR':'HABLAR',()=>step?startLlames():showLlamesIntro(1)]],true,'anayo-portrait',180);
  app.querySelector('.speech').dataset.speaker='1';
 }
@@ -48,7 +48,7 @@ function llamesSpots(zone=llames.zone,now=gameNow()){
 function llamesTap(event){
  if(llamesChoices||llamesTarget?.crossing)return;
  const box=event.currentTarget.getBoundingClientRect(),v=anayoViewport(box),x=(event.clientX-box.left)/v.scale+llamesCamera-llamesMapZone()*200,y=(event.clientY-box.top)/v.scale/v.yScale-v.top;
- const spot=llamesSpots().filter(s=>Math.abs(s.x-x)<(s.kind==='object'?17:12)&&y>=s.y-s.height&&y<=s.y+9).sort((a,b)=>Math.hypot(a.x-x,(a.y-y)*.65)-Math.hypot(b.x-x,(b.y-y)*.65))[0];
+ const spot=llamesSpots().filter(s=>s.id==='volvo'?llamesVolvoHit(x,y):Math.abs(s.x-x)<(s.kind==='object'?17:12)&&y>=s.y-s.height&&y<=s.y+9).sort((a,b)=>Math.hypot(a.x-x,(a.y-y)*.65)-Math.hypot(b.x-x,(b.y-y)*.65))[0];
  if(!spot){if(x<18){moveLlames(-1);return}if(x>182){moveLlames(1);return}if(y<130)return}
  llamesSelected=spot?.id??null;llamesTarget={x:llamesMapZone()*200+Math.max(8,Math.min(192,spot?.x??x)),y:Math.max(140,Math.min(172,(spot?.y??y)+6))};clearLlamesText();refreshLlames();
 }
@@ -68,8 +68,13 @@ function refreshLlames(){
  refreshLlamesWalkButton();
  const choices=app.querySelector('.choices');choices.classList.toggle('llames-response-options',llamesChoices?.length===3);choices.replaceChildren();for(const [label,action] of llamesChoices??[]){const b=document.createElement('button');b.className=llamesChoices.length>1?'dialogue-option':'gold big';b.textContent=label;b.onclick=action;choices.append(b)}updateLlamesActions();
 }
+function llamesActionSpot(reach=32){
+ if(llamesTarget||llamesChoices)return null;
+ const spots=llamesSpots(),selected=spots.find(s=>s.id===llamesSelected&&(s.id==='volvo'?llamesVolvoInReach():Math.hypot(s.x-llames.x,s.y-llames.y)<reach));
+ return selected??(llamesVolvoInReach()?spots.find(s=>s.id==='volvo'):null);
+}
 function updateLlamesActions(){
- const spot=!llamesTarget&&!llamesChoices?llamesSpots().find(s=>s.id===llamesSelected&&Math.hypot(s.x-llames.x,s.y-llames.y)<32):null;actionPanel(spot,spot?.kind,interactLlames);
+ const spot=llamesActionSpot();actionPanel(spot,spot?.kind,interactLlames);
 }
 function tickLlames(now,elapsed){
  if(llames.room&&llames.room!=='outside'){tickLlamesInside(now,elapsed);return}
@@ -101,8 +106,8 @@ function interactLlames(spot,verb){
  if(llamesWalkInteraction(spot,verb))return;
  if(verb==='Hablar'){
   if(llamesFriends.includes(spot.id)&&llames.phase===0){talkLlamesRooms(spot.id);return}
-  const after={pilo:'Pilo: Yo voy a coger el bus en Cangas de Onís.',marino:'Mariño: Si tu algoritmo ya lo decidió, vamos a hacer el check in.',jose:'Jose: ¿El algoritmo tiene en cuenta la cobertura de los walkies?',vitor:'Vítor: Por mí, bien. Que la mochila tenga un sitio donde descansar también.',esther:'Esther: Mi madre, la recepcionista, os espera dentro para hacer el check in.',mother:'Recepcionista: Miguel, el DNI. ¡Que todavía no me lo diste!',touristMan:'Turista: Qué sitio más guapo para pasar unos días.',touristWoman:'Turista: Nosotros ya tenemos habitación. Suerte con el reparto.',touristChild:'Niño: ¿Los caballos de ahí arriba tienen nombre?',crow:'Cuervo: ¡Cra! A ver si alguien dejó algo de merienda.',horse1:'Miguel: Buen provecho, compañero. · El caballo sigue pastando.',horse2:'Miguel: Tú no tienes que repartir habitaciones, ¿eh? · El caballo resopla.'};
-  const before={esther:'Esther: Bienvenidos. Cuando decidáis cómo os repartís, podéis hacer el check in.',mother:'Recepcionista: ¡Miguel! Dame el DNI, que tengo que apuntaros.',touristMan:'Turista: Nosotros siempre reservamos antes de venir. ¿Vosotros también?',touristWoman:'Turista: Con estas sillas rojas se está de maravilla al fresco.',touristChild:'Niño: ¿Vosotros vais andando hasta Cuadonga? ¡Menuda paliza!',crow:'Cuervo: ¡Cra! Aquí nunca tiran Huesitos.',horse1:'Miguel: Hola, guapu. · El caballo continúa comiendo hierba.',horse2:'Miguel: ¿Tú qué opinas de compartir habitación? · El caballo no responde.'};llamesSay((llames.phase?after:before)[spot.id]??'Miguel: Primero tenemos que resolver lo de las habitaciones.');return;
+  const after={pilo:'Pilo: Yo voy a coger el bus en Cangas de Onís.',marino:'Mariño: Si tu algoritmo ya lo decidió, vamos a hacer el check in.',jose:'Jose: ¿El algoritmo tiene en cuenta la cobertura de los walkies?',vitor:'Vítor: Por mí, bien. Que la mochila tenga un sitio donde descansar también.',esther:'Esther: Mi madre, la recepcionista, os espera dentro para hacer el check in.',mother:'Señora: Miguel, el DNI. ¡Que todavía no me lo diste!',touristMan:'Turista: Qué sitio más guapo para pasar unos días.',touristWoman:'Turista: Nosotros ya tenemos habitación. Suerte con el reparto.',touristChild:'Niño: ¿Los caballos de ahí arriba tienen nombre?',crow:'Cuervo: ¡Cra! A ver si alguien dejó algo de merienda.',horse1:'Miguel: Buen provecho, compañero. · El caballo sigue pastando.',horse2:'Miguel: Tú no tienes que repartir habitaciones, ¿eh? · El caballo resopla.'};
+  const before={esther:'Esther: Bienvenidos. Cuando decidáis cómo os repartís, podéis hacer el check in.',mother:'Señora: ¡Miguel! Dame el DNI, que tengo que apuntaros.',touristMan:'Turista: Nosotros siempre reservamos antes de venir. ¿Vosotros también?',touristWoman:'Turista: Con estas sillas rojas se está de maravilla al fresco.',touristChild:'Niño: ¿Vosotros vais andando hasta Cuadonga? ¡Menuda paliza!',crow:'Cuervo: ¡Cra! Aquí nunca tiran Huesitos.',horse1:'Miguel: Hola, guapu. · El caballo continúa comiendo hierba.',horse2:'Miguel: ¿Tú qué opinas de compartir habitación? · El caballo no responde.'};llamesSay((llames.phase?after:before)[spot.id]??'Miguel: Primero tenemos que resolver lo de las habitaciones.');return;
  }
  if(spot.id==='posadaDoor'){
   if(llames.phase===0){llamesSay('Miguel: Primero tengo que preguntar a los cuatro cómo repartimos las habitaciones.');return}
@@ -110,12 +115,12 @@ function interactLlames(spot,verb){
  }
  const lines={bikeStation:llames.phase?'Miguel: Jose ya subió. Mejor dejo las herramientas en su sitio.':'Miguel: Jose ya está toqueteando bastante. Voy a dejar las herramientas en su sitio.',fountain:'Miguel se refresca con el agua de la fuente.',bins:'Miguel: Cada cosa, a su contenedor.',garage:'Miguel: Mejor no abrir un garaje ajeno.',longTable:'Miguel: Aquí cabe todo el grupo, pero para dormir necesitamos habitaciones.',millstone:'Miguel: Estas piedras pesan bastante más que nuestras mochilas.',terraceTable:'Miguel: Me sentaré cuando resolvamos el reparto.',villageDoor:'Miguel llama a la puerta. Nadie responde.',pesaSign:'Miguel: Por aquí se sube a La Pesa de Arriba.',viewpoint:'Miguel se apoya en la barandilla y contempla el atardecer.',crow:'Miguel: No voy a quitarte la merienda.',horse1:'Miguel: Mejor te dejo pastar tranquilo.',horse2:'Miguel: No voy a molestarte mientras comes.'};llamesSay(lines[spot.id]??'Miguel: Ahora mismo estoy con otra cosa.');
 }
-function showLlamesAlgorithmIntro(step){
+function showLlamesAlgorithmIntro(step){globalThis.musicCue?.('llames');
  llamesChoices=null;llamesTarget=null;
  const lines=['Poner de acuerdo a estos ye imposible.','Voy a crear en mi mente un algoritmo para decidir la mejor opción posible.','Si soy capaz de caminar 61 minutos y 29 segundos en una hora, esto ta chupao.'];
  specialScene('Miguel',lines[step],time=>drawLlamesMiguelPortrait(time),[[step===2?'CALCULAR':'HABLAR',()=>step===2?showLlamesCalculation():showLlamesAlgorithmIntro(step+1)]],true,'anayo-portrait',180);app.querySelector('.speech').dataset.speaker='1';
 }
-function showLlamesCalculation(){
+function showLlamesCalculation(){globalThis.musicCue?.('llames');
  specialScene('','',drawLlamesCalculation,[['CHECK IN',finishLlamesRoomMission],['GUARDAR',saveLlames]],false,'anayo-portrait',180);
  app.querySelector('canvas').setAttribute('aria-label','Miguel calcula las combinaciones y permutaciones de las habitaciones');const controls=app.querySelector('.story-buttons');controls.hidden=true;
  sceneCue={delay:8500,action:()=>{llames.phase=1;llames.hintUsed=false;controls.hidden=false;playEffect('success');sceneDraw(8500)}};

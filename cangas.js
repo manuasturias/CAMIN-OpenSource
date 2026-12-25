@@ -5,7 +5,7 @@ const cangasParts=['intro','walk','seated','eating','photoIntro','photoFail','ph
 function cangasClock(s=cangas){return s.phase>=2?'14:15':s.phase>=1?'13:45':'13:00'}
 scenarios.cangas={title:s=>s.part==='eating'?'Cangas · Comida en La Regenta':s.part==='photoFail'?'Cangas · Foto del puente':s.part==='photoReward'?'Cangas · Puente romano fotografiado':'Cangas de Onís',time:s=>cangasClock(s),gameDate:'2026-07-12',validate:s=>Number.isFinite(s.savedAt)&&[5,6].includes(s.keyPieces)&&cangasParts.includes(s.part)&&[0,1,2].includes(s.phase)&&Number.isInteger(s.zone)&&s.zone>=0&&s.zone<=10&&Number.isFinite(s.x)&&s.x>=8&&s.x<=192&&Number.isFinite(s.y)&&s.y>=135&&s.y<=172&&Array.isArray(s.visited)&&s.visited.every(x=>cangasLocals.includes(x))&&Number.isInteger(s.photos)&&s.photos>=0&&s.photos<=3&&(!s.phase||s.visited.length===3)&&(s.phase<2||s.photos===3),resume:resumeCangas};
 function defaultCangas(){return {layoutVersion:2,boatTime:0,keyPieces:typeof llames!=='undefined'&&llames?.keyPieces===6?6:5,part:'intro',zone:3,x:101,y:159,dir:1,phase:0,visited:[],tableFree:false,seated:false,mealDone:false,photos:0,hintUsed:false,vacating:null}}
-function showCangasIntro(){cangas=defaultCangas();cangasTarget=cangasSelected=cangasChoices=null;specialScene('Vítor','Va a estar chungo encontrar sitio pa comer, pero no os preocupéis, yo me encargo.',t=>drawCangasPortrait(t,'river'),[['A COMER',()=>startCangas()]],true,'anayo-portrait',180)}
+function showCangasIntro(){globalThis.musicCue?.('cangas');cangas=defaultCangas();cangasTarget=cangasSelected=cangasChoices=null;specialScene('Vítor','Va a estar chungo encontrar sitio pa comer, pero no os preocupéis, yo me encargo.',t=>drawCangasPortrait(t,'river'),[['A COMER',()=>startCangas()]],true,'anayo-portrait',180)}
 function startCangas(save){cangas={...defaultCangas(),...save,part:'walk'};if(save?.scenario==='cangas'&&!save.layoutVersion&&save.zone>=9)cangas.zone=save.zone+1;cangas.layoutVersion=2;cangas.visited=[...new Set(save?.visited??[])];cangasTarget=cangasSelected=cangasChoices=null;cangasCamera=cangas.zone*200;mountCangas()}
 function resumeCangas(save){startCangas(save);const routes={intro:showCangasIntro,seated:()=>{cangas.part='seated';mountCangas()},eating:()=>showCangasMeal(save.mealElapsed??0),photoIntro:showCangasPhotoIntro,photoFail:()=>showCangasPhotoFailure(save.photos),photoReward:showCangasPhotoReward};if(routes[save.part])routes[save.part]()}
 function saveCangas(){
@@ -51,7 +51,7 @@ function refreshCangas(){
  const choices=app.querySelector('.choices');choices.replaceChildren();for(const [label,action] of cangasChoices??[]){const b=document.createElement('button');b.className=cangasChoices.length>1?'dialogue-option':'gold big';b.textContent=label;b.onclick=action;choices.append(b)}
  const next=app.querySelector('.cangas-next');next.replaceChildren();if(!cangasChoices&&!cangasTarget){let item=null;if(cangas.seated&&!cangas.mealDone)item=['A COMER',()=>showCangasMeal()];else if(cangas.phase===1&&cangas.mealDone&&cangas.zone===10)item=['SACAR FOTO',takeCangasPhoto];if(item){const b=document.createElement('button');b.className='gold big';b.textContent=item[0];b.onclick=item[1];next.append(b)}}updateCangasActions();
 }
-function updateCangasActions(){const spot=!cangasTarget&&!cangasChoices&&!cangas.seated?cangasSpots().find(s=>s.id===cangasSelected&&Math.hypot(s.x-cangas.x,s.y-cangas.y)<65):null;if(spot)cangas.dir=Math.sign(spot.x-cangas.x)||cangas.dir;actionPanel(spot,spot?.kind,interactCangas);const label=app.querySelector('.target-actions strong');if(label)label.hidden=true}
+function updateCangasActions(){const spot=!cangasTarget&&!cangasChoices&&!cangas.seated?(cangasSpots().find(s=>s.id===cangasSelected&&Math.hypot(s.x-cangas.x,s.y-cangas.y)<65)??nearbyMapSpot(cangasSpots(),cangas.x,cangas.y)):null;if(spot)cangas.dir=Math.sign(spot.x-cangas.x)||cangas.dir;actionPanel(spot,spot?.kind,interactCangas);const label=app.querySelector('.target-actions strong');if(label)label.hidden=true}
 function tickCangas(now,elapsed){
  const dt=Math.max(0,Math.min(100,elapsed));cangas.boatTime=(cangas.boatTime??0)+dt;
  if(cangasTarget&&!cangasChoices){const dx=cangasTarget.x-(cangas.zone*200+cangas.x),dy=cangasTarget.y-cangas.y,d=Math.hypot(dx,dy),step=Math.min(d,dt*.115);if(d<1){cangasTarget=null;refreshCangas()}else{const next=cangas.zone*200+cangas.x+dx*step/d,old=cangas.zone;cangas.zone=Math.max(cangas.fountainUnlocked?-1:0,Math.min(10,Math.floor(next/200)));cangas.x=next-cangas.zone*200;cangas.y+=dy*step/d;if(Math.abs(dx)>1)cangas.dir=Math.sign(dx);if(old!==cangas.zone)refreshCangas();if(now-cangasLastStep>350){playEffect('step');cangasLastStep=now}}}
@@ -78,14 +78,14 @@ function seatCangasParty(){
  cangasChoices=[['SENTARNOS',()=>{cangas.phase=1;cangas.part='seated';cangas.seated=true;cangas.vacating=null;cangas.zone=3;cangas.x=108;cangas.y=159;cangas.hintUsed=false;cangasChoices=null;cangasSelected=null;cangasCamera=600;mountCangas();playEffect('success')}]];
  cangasSay('Camarera: Acaban de dejar esa mesa grande libre. Tenéis cinco sillas, podéis sentaros.',cangasChoices);
 }
-function showCangasMeal(offset=0){
+function showCangasMeal(offset=0){globalThis.musicCue?.('meal');
  cangas.part='eating';cangas.mealElapsed=offset;
  specialScene('','Ñam, ñam, ñam... qué rico... ñam, ñam, ñam...',t=>{cangas.mealElapsed=Math.min(8000,t+offset);drawCangasDining(t+offset)},[['A CAMINAR',showCangasPhotoIntro],['GUARDAR',saveCangas]],false,'anayo-portrait llames-wide-scene',180);
  const b=app.querySelector('.story-buttons');b.hidden=offset<8000;sceneCue={delay:Math.max(0,8000-offset),action:()=>{cangas.mealDone=true;b.hidden=false}};
 }
-function showCangasPhotoIntro(){cangas.mealDone=true;cangas.part='photoIntro';specialScene('Vítor','Antes de seguir el Camín, voy a sacar una foto al puente romano, que me hace ilusión.',t=>drawCangasPortrait(t,'regenta'),[['SACAR FOTO',()=>{cangas.seated=false;cangas.part='walk';cangas.zone=3;cangas.x=104;cangas.y=161;cangas.hintUsed=false;cangasCamera=600;mountCangas()}]],true,'anayo-portrait',180)}
+function showCangasPhotoIntro(){globalThis.musicCue?.('cangas');cangas.mealDone=true;cangas.part='photoIntro';specialScene('Vítor','Antes de seguir el Camín, voy a sacar una foto al puente romano, que me hace ilusión.',t=>drawCangasPortrait(t,'regenta'),[['SACAR FOTO',()=>{cangas.seated=false;cangas.part='walk';cangas.zone=3;cangas.x=104;cangas.y=161;cangas.hintUsed=false;cangasCamera=600;mountCangas()}]],true,'anayo-portrait',180)}
 function takeCangasPhoto(){if(cangas.phase!==1||!cangas.mealDone||cangas.zone!==10||cangasTarget||cangasChoices)return;cangas.photos++;playEffect('photo');if(cangas.photos<3)showCangasPhotoFailure(cangas.photos);else{cangas.phase=2;cangas.hintUsed=false;showCangasPhotoReward()}}
-function showCangasPhotoFailure(attempt){
+function showCangasPhotoFailure(attempt){globalThis.musicCue?.('cangas');
  cangas.part='photoFail';let blurred=null;
  specialScene('Vítor',attempt===1?'Salió toda borrosa. Debe ser que todavía me tiembla el pulso del hambre.':'Mecachis, le di al botón de la cámara delantera. Salí yo en vez del puente.',t=>{
   if(attempt===1){
@@ -94,4 +94,4 @@ function showCangasPhotoFailure(attempt){
   }else{drawCangasPortrait(t,'river');rect(0,0,200,180,'rgba(0,0,0,.12)')}
  },[['INTENTAR OTRA VEZ',()=>{cangas.part='walk';mountCangas()}],['GUARDAR',saveCangas]],true,attempt===1?'anayo-portrait llames-wide-scene':'anayo-portrait',180);
 }
-function showCangasPhotoReward(){cangas.part='photoReward';specialScene('','¡Ahora sí! Esta foto ye pa enmarcar.',t=>drawLlamesWideScene(t,()=>{drawCangasRomanPhoto(t);if(t<2200)llamesConfetti(t)},true),[['VOLVER AL PASEO',()=>{cangas.part='walk';mountCangas()}],['GUARDAR',saveCangas]],false,'anayo-portrait llames-wide-scene',180);playEffect('success')}
+function showCangasPhotoReward(){globalThis.musicCue?.('cangas');cangas.part='photoReward';specialScene('','¡Ahora sí! Esta foto ye pa enmarcar.',t=>drawLlamesWideScene(t,()=>{drawCangasRomanPhoto(t);if(t<2200)llamesConfetti(t)},true),[['VOLVER AL PASEO',()=>{cangas.part='walk';mountCangas()}],['GUARDAR',saveCangas]],false,'anayo-portrait llames-wide-scene',180);playEffect('success')}

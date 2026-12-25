@@ -2,6 +2,7 @@
 let anayoChurchTarget=null,anayoPickupStart=null;
 function showAnayoChurchInterior(){
  if(anayo.berryStage)return;
+ anayo.enterAtriumPending=false;
  anayo.churchInside=true;anayo.churchZone=1;anayo.churchX=100;anayo.churchY=158;anayoChurchTarget=null;
  anayoSelected=anayoChoices=null;mountAnayo();
 }

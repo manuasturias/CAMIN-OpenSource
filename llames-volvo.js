@@ -10,10 +10,16 @@ function interactLlamesVolvo(spot,verb){
  if(verb==='Examinar'){llamesSay('Un Volvo verde clásico. En su matrícula se lee: '+llamesVolvoPlate+'.');return}
  llamesSay('',[['FOTOGRAFIAR MATRÍCULA',photographLlamesVolvo],['VOLVER',()=>llamesSay('')]]);
 }
+// The drawn car spans approximately x=24..102, y=111..145.
+function llamesVolvoHit(x,y){return x>=20&&x<=108&&y>=105&&y<=154}
+function llamesVolvoInReach(){return llames.room==='outside'&&llames.zone===-1&&llames.x>=16&&llames.x<=110&&llames.y>=132&&llames.y<=170}
 function photographLlamesVolvo(){
- if(llamesTarget||llames.room!=='outside'||llames.zone!==-1||Math.hypot(llames.x-71,llames.y-143)>32)return;
- llames.volvoPlatePhotographed=true;llames.volvoPlate=llamesVolvoPlate;llamesChoices=null;playEffect('tap');
- specialScene('Miguel','Qué raro, juraría que en 2024 este coche tenía la matrícula PO-0000-X.',drawLlamesVolvoPhoto,[['VOLVER',mountLlames],['GUARDAR',saveLlames]],true,'anayo-portrait volvo-photo',180);
+ if(llamesTarget||!llamesVolvoInReach())return;
+ llames.volvoPlatePhotographed=true;llames.volvoPlate=llamesVolvoPlate;llamesChoices=null;playEffect('tap');showLlamesVolvoPhoto();
+}
+function showLlamesVolvoPhoto(){
+ const next=llames.chapterDone?['A CAMINAR',showLlamesNextStage]:['VOLVER',mountLlames];
+ specialScene('Miguel','Qué raro, juraría que en 2024 este coche tenía la matrícula PO-0000-X.',drawLlamesVolvoPhoto,[next,['GUARDAR',saveLlames]],true,'anayo-portrait volvo-photo',180);
  app.querySelector('canvas').setAttribute('aria-label','Foto del Volvo verde. Matrícula '+llamesVolvoPlate);app.querySelector('.speech')?.setAttribute('data-speaker','1');
 }
 function drawLlamesChurchParking(now){

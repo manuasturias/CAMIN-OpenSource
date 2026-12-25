@@ -26,14 +26,14 @@ Busca la frase «Agua de Breceña» en `brecena.js`, sustituye la línea de Pilo
 | Conversaciones y escenas | `scenes.js`, `aviles.js`, `brecena.js` |
 | Aspecto de Breceña y Llames | `brecena-art.js`, `llames-art.js` |
 | Pruebas y galería | `minigame-gallery.js`, `poem-fourteen.js`, `llames-night.js` |
-| Efectos de sonido | `sound.js` |
+| Efectos de sonido y música | `sound.js`, `soundtrack.js`, `synth.js` |
 | Exportación e importación de partidas | `save-transfer.js` |
 
 Los scripts comparten funciones globales. Conserva su orden en `index.html`. Para ejecutar las seis pruebas desde la raíz con Node.js 20 o posterior, usa `node pruebas.cjs` o lanza una individual con `node test-save-transfer.cjs`.
 
-## Diferencias con la beta 0.9.1
+## Edición pública RC 1.0
 
-Esta edición parte de la versión 429. Usa fichas de cálculo en MariñoQuiz, versos de ejemplo en Miyares y gráficos SVG en lugar de las fotos, la página del libro y otras ilustraciones. El coche y las pistas usan una matrícula de ejemplo. El historial privado, la configuración del alojamiento y los materiales originales sustituidos quedan fuera del repositorio. Usa partidas de prueba independientes de las oficiales.
+Esta edición incorpora las mejoras de RC 1.0 (versión 453): correcciones de progreso y puzles, controles táctiles, música de escenarios y desenlace. Usa fichas de cálculo en MariñoQuiz, versos de ejemplo en Miyares y gráficos SVG en lugar de las fotos, la página del libro y otras ilustraciones. El coche y las pistas usan una matrícula de ejemplo. El historial privado, la configuración del alojamiento y los materiales originales sustituidos quedan fuera del repositorio. Usa partidas de prueba independientes de las oficiales.
 
 ## Compartir una adaptación
 

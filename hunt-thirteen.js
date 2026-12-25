@@ -23,9 +23,15 @@ function drawHuntJosePortrait(time,{bar=false,terrace=false,boar=false,radio=fal
  else if(!boar){drawHuntBow(10,25,.75);drawHand(10.5,25,people[2].skin,-1,true)}
  ctx.restore();
 }
-function showHuntThirteenIntro(step){
+function showHuntThirteenIntro(step){globalThis.musicCue?.('hunt');
  specialScene('Jose',step?'No creo que tenga ningún problema, sólo hay que apuntar y disparar.':'Llevo cazando jabalíes desde los 3 años.',
   time=>drawHuntJosePortrait(time),[[step?'APUNTA Y DISPARA':'HABLAR',()=>step?startHuntThirteen():showHuntThirteenIntro(1)]],true,'anayo-portrait',180);
+}
+function huntFieldHeight(box){return Math.max(180,200*box.height/box.width)}
+function huntAimPoint(box,e){
+ const height=huntFieldHeight(box);
+ const y=(e.clientY-box.top)*height/box.height-(height-180);
+ return {x:Math.max(0,Math.min(200,(e.clientX-box.left)*200/box.width)),y:Math.max(22,Math.min(176,y))};
 }
 function startHuntThirteen(){
  screen='hunt-thirteen';app.dataset.screen=screen;
@@ -33,10 +39,10 @@ function startHuntThirteen(){
  app.innerHTML='<section class="hunt-game"><div class="hunt-field">'+canvas(200,180,'Caza con arco: apunta al jabalí y evita a los demás')+'<header class="hunt-hud"><div class="hunt-status"><strong>JABALÍ · <span class="hunt-count">0 / 8</span></strong><span class="hunt-lives" aria-label="3 vidas">♥ ♥ ♥</span></div><div class="hunt-health" role="progressbar" aria-label="Salud del jabalí" aria-valuemin="0" aria-valuemax="8" aria-valuenow="8"><span style="width:100%"></span></div></header></div>'+exitButton()+'<div class="hunt-controls"><p>Arrastra para apuntar y suelta para disparar. Solo al jabalí.</p><p class="hunt-feedback" role="status" aria-live="polite">8 impactos · 3 vidas · Flechas ilimitadas</p><button class="gold big hunt-fire">DISPARAR</button></div></section>';
  prepareCanvas();const field=app.querySelector('canvas');field.tabIndex=0;
  let dragging=false;
- const aim=e=>{const box=field.getBoundingClientRect();hunt13.aim={x:Math.max(0,Math.min(200,(e.clientX-box.left)*200/box.width)),y:Math.max(22,Math.min(176,(e.clientY-box.top)*200/box.width-Math.max(0,200*box.height/box.width-180)))}};
+ const aim=e=>{hunt13.aim=huntAimPoint(field.getBoundingClientRect(),e)};
  field.onpointerdown=e=>{if(hunt13.ended)return;dragging=true;field.setPointerCapture(e.pointerId);aim(e);field.focus()};
  field.onpointermove=e=>{if(e.pointerType==='mouse'||dragging)aim(e)};
- field.onpointerup=e=>{if(!dragging)return;dragging=false;aim(e);fireHuntArrow()};field.onpointercancel=()=>{dragging=false};
+ field.onpointerup=e=>{if(!dragging)return;dragging=false;aim(e);fireHuntArrow()};field.onpointercancel=field.onlostpointercapture=()=>{dragging=false};
  field.onkeydown=e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft')hunt13.aim.x-=4;if(e.key==='ArrowRight')hunt13.aim.x+=4;if(e.key==='ArrowUp')hunt13.aim.y-=4;if(e.key==='ArrowDown')hunt13.aim.y+=4;hunt13.aim.x=Math.max(0,Math.min(200,hunt13.aim.x));hunt13.aim.y=Math.max(22,Math.min(176,hunt13.aim.y));if((e.key===' '||e.key==='Enter')&&!e.repeat)fireHuntArrow()};
  app.querySelector('.hunt-fire').onclick=fireHuntArrow;app.querySelector('.leave').onclick=confirmExit;
  spawnHuntTarget('boar');spawnHuntTarget('xana',true);drawHuntThirteen();window.scrollTo(0,0);
@@ -102,7 +108,7 @@ function drawHuntCreature(t,time){
  ctx.restore();
 }
 function drawHuntThirteen(){
- const box=ctx.canvas.getBoundingClientRect(),height=Math.max(180,200*box.height/box.width),top=height-180;
+ const box=ctx.canvas.getBoundingClientRect(),height=huntFieldHeight(box),top=height-180;
  if(ctx.canvas.height!==Math.round(height*density))ctx.canvas.height=Math.round(height*density);
  ctx.setTransform(density,0,0,density,0,0);ctx.imageSmoothingEnabled=false;rect(0,0,200,height,'#83b1b8');
  ctx.save();ctx.translate(0,top);drawHuntForest(hunt13.clock);
@@ -125,7 +131,7 @@ function endHuntThirteen(won){
 function drawHuntConfetti(time){
  for(let i=0;i<85;i++){const x=(seed(i+454)*200+Math.sin(time/900+i)*10+200)%200,y=(seed(i+190)*180+time/25*(.5+seed(i+83)))%180;ctx.save();ctx.translate(x,y);ctx.rotate(time/450+i);rect(-.6,-1.5,1.5,3,['#e7c566','#e98f74','#91c7c7','#be9bce'][i%4]);ctx.restore()}
 }
-function showHuntThirteenVictory(){
+function showHuntThirteenVictory(){globalThis.musicCue?.('hunt');
  if(typeof completeMinigame==='function'&&completeMinigame('hunt'))return;
  specialScene('Jose','Central, confirmo código Éxtasis 10-99. Moral al máximo. Cambio y corto.',time=>{drawHuntJosePortrait(time,{radio:true});drawHuntConfetti(time)},[['A ZAMPAR',()=>{
   anayo.huntWins++;Object.assign(anayo,{carryingBoar:true,phase:anayo.secondMealFinished?3:anayo.mealFinished?2.5:2,zone:8,x:100,y:160,dir:-1,hintUsed:false});anayoTarget=anayoSelected=anayoChoices=null;anayoCamera=1600;mountAnayo();
@@ -142,7 +148,7 @@ function anayoHuntConversation(id){
  };
  return lines[id]??'Jose: '+(carrying?'Voy a llevar el jabalí al bar.':'Voy a por otro jabalí.');
 }
-function showAnayoCooking(){
+function showAnayoCooking(){globalThis.musicCue?.('bar');
  specialScene('Jose',anayo.huntWins>=2?'Traigo otro jabalí ¿Me lo podéis preparar?':'¿Me podéis preparar este jabalí pa comer?',time=>drawHuntJosePortrait(time,{bar:true,boar:true}),[['HABLAR',showAnayoCookingDeal]],true,'anayo-portrait',180);
 }
 function showAnayoCookingDeal(){
@@ -165,7 +171,7 @@ function drawAnayoEating(time){
  anayoTable(100,139,92);ctx.beginPath();ctx.ellipse(100,136,35,6,0,0,Math.PI*2);ctx.fillStyle='#e1ddc6';ctx.fill();poly([[74,135],[80,124],[94,119],[112,122],[125,132],[119,137],[79,138]],'#925936');line([[85,124],[98,128],[115,126]],'#b98550',1.5);
  for(let i=0;i<3;i++){const x=90+i*10;line([[x,116-time/300%6],[x-2,110-time/300%6],[x,105-time/300%6]],'#e5d9bb',.7)}
 }
-function showAnayoMeal(){
+function showAnayoMeal(){globalThis.musicCue?.('bar');
  anayo.carryingBoar=false;
  specialScene('Jose',anayo.huntWins>=2?'Ñam, ñam, este está todavía mejor que el otro, ñam, ñam…':'Ñam, ñam, qué bueno está, ñam, ñam…',drawAnayoEating,[['A CAMINAR',()=>anayo.huntWins>=2?showAnayoDessertIntro(0):showAnayoStillHungry()]],true,'anayo-portrait',180);
  const buttons=app.querySelector('.story-buttons');buttons.hidden=true;sceneCue={delay:6000,action:()=>{buttons.hidden=false}};

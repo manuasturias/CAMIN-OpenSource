@@ -199,7 +199,7 @@ function drawAvilesOffice(){
  rect(137,28,49,94,'#506571');for(let j=0;j<3;j++){rect(140,32+j*29,43,23,'#334951');for(let i=0;i<7;i++)rect(143+i*5,35+j*29,3.8,17,['#c99c68','#90a999','#d5cbab'][i%3])}
  rect(70,13,57,10,'#344e5b');avLabel('TAQUILLA',98,20,'#f1deb2',5);rect(145,122,28,18,'#273b48');rect(148,125,22,12,'#8eb6b0');rect(157,140,4,8,'#354850');rect(146,147,25,2,'#354850');
 }
-function taxiCallScene(){
+function taxiCallScene(){globalThis.musicCue?.('piedras');
  playEffect('phone');
  earlySpecialScene('Taxista','¿Piedras Blancas? Entendido. Voy para allá.',time=>{
   mountains(200,138,true);
@@ -211,7 +211,7 @@ function taxiCallScene(){
   drawHand(7.6,7,'#dda682',-1,true);ctx.restore();
  },[['CONTINUAR',()=>{stage=1;returnToPiedras(()=>{crowTime=gameNow();message='Un cuervo acaba de aterrizar junto a la parada y mira la mochila de Pilo.';if(!used)setPiedrasTutorial(1);else refresh()})}]]);
 }
-function crowSunScene(){
+function crowSunScene(){globalThis.musicCue?.('piedras');
  earlySpecialScene('El cuervo al amanecer','',time=>{
   mountains(200,138,true);
   ctx.fillStyle='#ffd684';ctx.beginPath();ctx.arc(146,75-Math.min(22,time/85),15,0,Math.PI*2);ctx.fill();
@@ -220,7 +220,7 @@ function crowSunScene(){
   rect(x+41,y-7,13,4,'#b47d42');rect(x+42,y-6,11,1.5,'#f6d49c');
  },[['CONTINUAR',()=>{stage=2;returnToPiedras(()=>setPiedrasTutorial(2))}]],false);
 }
-function selfieScene(){
+function selfieScene(){globalThis.musicCue?.('piedras');
  earlySpecialScene('Mariño','A ver, todos decimos PA-TA-TA.',time=>{
   closePortrait(0,time,true);
   if(time>=800&&time<1050)rect(0,0,200,138,'#fff7daba');
@@ -249,12 +249,12 @@ function boardVitorAndMiguel(after){
  };
  sayAviles('');
 }
-function avilesBriefing(){
+function avilesBriefing(){globalThis.musicCue?.('aviles');
  earlySpecialScene('Pilo','Ya estamos en Avilés, ahora tengo que buscar a Jose antes de subirnos al autobús, pero si encuentro alguna chavalina de buen ver a lo mejor le tiro los tejos, je, je, je.',t=>closePortrait(4,t),[
   ['BUSCA A JOSE',()=>{avAfter=null;avContinueLabel='Continuar';mountAviles()}]
  ]);
 }
-function policeScene(){
+function policeScene(){globalThis.musicCue?.('aviles');
  playEffect('engine');
  gameOverScene('La policía detiene a los cuatro y se los lleva a comisaría.',time=>{
   mountains(200,138,true);rect(0,91,200,47,'#59636a');
@@ -264,7 +264,7 @@ function policeScene(){
   avPerson(22,115,'#31466d','short');avPerson(123,115,'#31466d','short');
  },[['PAGAR LA FIANZA',()=>{av.arrival=null;av.arrivalMenu=false;avilesBriefing()}],['QUEDAR EN PRISIÓN',prisonScene]]);
 }
-function prisonScene(){
+function prisonScene(){globalThis.musicCue?.('aviles');
  gameOverScene('En prisión',time=>{
   const id=4;
   closePortrait(id,time);
@@ -274,7 +274,7 @@ function prisonScene(){
   ctx.fillStyle='#06090e';ctx.fill('evenodd');
  },[]);
 }
-function blondeScene(){
+function blondeScene(){globalThis.musicCue?.('aviles');
  earlySpecialScene('Viajera','Uf, eres superviejo, no te me acerques, que me das cringe.',time=>{
   mountains(200,200,true);
   drawAvilesTraveller(100,190,4.2,time);
@@ -285,7 +285,7 @@ function blondeScene(){
   mountAviles();playEffect('success');
  }]]);
 }
-function joseScene(){
+function joseScene(){globalThis.musicCue?.('aviles');
  earlySpecialScene('Jose','Hombre, Pilo, ¿ya llegastéis? Ya salieron tres autobuses pa Xixón y me estaba meando.',time=>closePortrait(2,time),[
   ['CONTINUAR',()=>{
    av.step='request';
@@ -302,7 +302,7 @@ function joseScene(){
   }]
  ]);
 }
-function changeScene(){
+function changeScene(){globalThis.musicCue?.('aviles');
  playEffect('coins');
  earlySpecialScene('Máquina de cambio','',time=>{
   rect(0,0,200,200,'#667a80');rect(0,178,200,22,'#495d63');
@@ -312,7 +312,7 @@ function changeScene(){
   for(let i=0;i<9;i++){const y=149+(time/70+i*5)%14;river18Circle(76+(i*17)%47,y,2.4,'#e9c36c');river18Circle(76+(i*17)%47,y,1.4,'#ba934d')}
  },[['CONTINUAR',()=>{av.step='ticket';av.text='Pilo recoge el cambio.';mountAviles();playEffect('success')}]],false);
 }
-function ticketScene(){
+function ticketScene(){globalThis.musicCue?.('aviles');
  playEffect('paper');
  earlySpecialScene('Taquillera','Aquí tienes.',time=>{
   drawAvilesOffice();
@@ -327,7 +327,7 @@ function ticketScene(){
   drawHand(96+5*3.35,24+31.9*3.35,'#d7a17c',-1,true,3.35);
  },[['CONTINUAR',()=>{av.step='handoff';av.text='Pilo recoge el billete para Xixón.';mountAviles();playEffect('success')}]]);
 }
-function bagScene(){
+function bagScene(){globalThis.musicCue?.('aviles');
  playEffect('paper');
  earlySpecialScene('Pilo','Ahora sí que sí, ya me puedo subir al autobús.',time=>{
   closePortrait(4,time,false,{side:1,hand:[5.6,21.7],grip:true});
@@ -336,7 +336,7 @@ function bagScene(){
   drawHand(121,108,people[4].skin,-1,true,4.1);
  },[['CONTINUAR',()=>{av.step='board';av.text='';mountAviles();playEffect('success')}]]);
 }
-function keyGiftScene(){
+function keyGiftScene(){globalThis.musicCue?.('aviles');
  earlySpecialScene('El regalo del cuervo','',time=>{
   mountains(200,138,true);drawRaven(70,68,2.45,time);
   figure(4,146,125,1.85,-1);

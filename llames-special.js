@@ -50,6 +50,7 @@ refreshLlames=function(){
  llamesSpecialRefresh();if(screen!=='llames')return;let b=app.querySelector('.assemble-sixth');if(!b){b=document.createElement('button');b.className='gold big assemble-sixth';b.textContent='ENSAMBLAR LLAVE';b.onclick=()=>assembleLlamesSixth();app.querySelector('.gamepanel').append(b)}
  let item=app.querySelector('.trina-inventory');if(!item){item=document.createElement('span');item.className='trina-inventory';item.setAttribute('aria-label','Lata amarilla de Trina');item.innerHTML='<svg viewBox="0 0 24 32" width="30" height="40" aria-hidden="true"><rect x="5" y="2" width="14" height="28" rx="3" fill="#e6c447"/><ellipse cx="12" cy="3" rx="7" ry="2" fill="#cdd3c0"/><path d="M9 3h6" stroke="#727c76"/><text x="12" y="19" text-anchor="middle" font-size="5" font-weight="bold" fill="#315f86">TRINA</text></svg>';app.querySelector('.controls').append(item)}item.hidden=llames.hideMode||llames.specialStage!=='can';
  b.hidden=llames.hideMode||llames.specialStage!=='collected'||!!llamesTarget||!!llamesChoices;
+ if(typeof mountInteractionDock==='function')mountInteractionDock();
 };
 const llamesSpecialTick=tickLlames;
 tickLlames=function(now,elapsed){
@@ -101,7 +102,8 @@ const llamesSpecialGroup=llamesGroupPositions;
 llamesGroupPositions=function(now){return llames.friendsInside?[]:llamesSpecialGroup(now)};
 const llamesSpecialDrawGroup=drawLlamesWalkGroup;
 drawLlamesWalkGroup=function(now){
- if(!llames.friendsInside){llamesSpecialDrawGroup(now);return}
+ // The morning hide game has its own search animation, even if the group entered the inn the night before.
+ if(llames.hideMode||!llames.friendsInside){llamesSpecialDrawGroup(now);return}
  if(llames.room!=='outside'||!llames.friendsEntry)return;
  const entry=llames.friendsEntry;
  for(const [i,f] of entry.from.entries()){const p=Math.max(0,Math.min(1,(now-entry.start-i*230)/1400));if(p===1)continue;const x=f.x+(713-f.x)*p,y=f.y+(134-f.y)*p;figure(f.id,x,y,.87,1,false,Math.sin(now/110+f.id)*1.5,{plain:true,noPack:true})}

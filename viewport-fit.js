@@ -10,9 +10,16 @@ function caminViewportFrame({width,height,left=0,top=0,insets={},fullscreen=fals
  const logicalWidth=Math.min(availableWidth/scale,Math.max(320,logicalHeight*.85));
  return {width:logicalWidth,height:logicalHeight,scale,left:left+safe.left+(availableWidth-logicalWidth*scale)/2,top:top+safe.top+(fullscreen?14:0)+shift};
 }
+// Gallery replays live inside an iframe which already occupies the fitted
+// parent game frame. Applying device safe areas or fullscreen offsets again
+// would shrink both ends; a second scale would also distort pointer geometry.
+function caminReplayViewportFrame({width,height}){
+ return {width,height,scale:1,left:0,top:0};
+}
 (()=>{
  const root=document.documentElement,stage=document.querySelector('body>main');
  const viewport=window.visualViewport;
+ const embeddedReplay=window.parent!==window&&!!window.caminReplayContext;
  const installed=window.matchMedia('(display-mode: standalone),(display-mode: fullscreen)');
  const touch=window.matchMedia('(pointer:coarse)');
  let pending=false,redrawPending=false;
@@ -28,22 +35,22 @@ function caminViewportFrame({width,height,left=0,top=0,insets={},fullscreen=fals
  function fit(){
   pending=false;
   // Pinch zoom remains under browser control instead of rebuilding the frame.
-  if(viewport&&Math.abs(viewport.scale-1)>.01)return;
-  const fullscreen=installed.matches||navigator.standalone===true||!!document.fullscreenElement||!!document.webkitFullscreenElement;
+  if(!embeddedReplay&&viewport&&Math.abs(viewport.scale-1)>.01)return;
+  const fullscreen=!embeddedReplay&&(installed.matches||navigator.standalone===true||!!document.fullscreenElement||!!document.webkitFullscreenElement);
   const style=getComputedStyle(root),insets={};
   for(const side of ['top','right','bottom','left'])insets[side]=parseFloat(style.getPropertyValue('--viewport-safe-'+side))||0;
   const innerHeight=window.innerHeight,innerWidth=window.innerWidth;
-  const height=Math.min(viewport?.height||innerHeight,innerHeight),width=Math.min(viewport?.width||innerWidth,innerWidth);
+  const height=embeddedReplay?innerHeight:Math.min(viewport?.height||innerHeight,innerHeight),width=embeddedReplay?innerWidth:Math.min(viewport?.width||innerWidth,innerWidth);
   if(!(height>0&&width>0))return;
-  const frame=caminViewportFrame({width,height,left:Math.max(0,viewport?.offsetLeft||0),top:Math.max(0,viewport?.offsetTop||0),insets,fullscreen,coarse:touch.matches||innerWidth<=600});
+  const frame=embeddedReplay?caminReplayViewportFrame({width,height}):caminViewportFrame({width,height,left:Math.max(0,viewport?.offsetLeft||0),top:Math.max(0,viewport?.offsetTop||0),insets,fullscreen,coarse:touch.matches||innerWidth<=600});
   setPixels('--visible-height',height);setPixels('--visible-width',width);
-  setPixels('--visible-top',Math.max(0,viewport?.offsetTop||0));
+  setPixels('--visible-top',embeddedReplay?0:Math.max(0,viewport?.offsetTop||0));
   let changed=false;
   for(const [name,value] of Object.entries({'--adaptive-width':frame.width,'--game-height':frame.height,'--adaptive-top':frame.top,'--adaptive-left':frame.left})){
    const before=root.style.getPropertyValue(name);setPixels(name,value);changed ||=before!==root.style.getPropertyValue(name);
   }
   const scale=String(frame.scale);if(root.style.getPropertyValue('--adaptive-scale')!==scale){root.style.setProperty('--adaptive-scale',scale);changed=true}
-  root.toggleAttribute('data-fullscreen-viewport',fullscreen);root.setAttribute('data-visible-viewport','');root.setAttribute('data-adaptive-frame','');
+  root.toggleAttribute('data-replay-viewport',embeddedReplay);root.toggleAttribute('data-fullscreen-viewport',fullscreen);root.setAttribute('data-visible-viewport','');root.setAttribute('data-adaptive-frame','');
   if(changed&&!redrawPending){redrawPending=true;requestAnimationFrame(redraw)}
  }
  function schedule(){if(!pending){pending=true;requestAnimationFrame(fit)}}

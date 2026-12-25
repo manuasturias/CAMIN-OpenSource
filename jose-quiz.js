@@ -17,15 +17,15 @@ function drawJoseQuizPortrait(time){
  drawFace(2,0,people[2].skin,true,false,false,[0,.85,1.45,.55][Math.floor(time/100)%4]);
  ctx.restore();
 }
-function joseQuizIntro(){
+function joseQuizIntro(){globalThis.musicCue?.('jose');
  specialScene('Jose','Ahora tomo yo el mando. Para saber si eres digno de esta misión, tendrás que responder una serie de preguntas correctamente. ¿Estás preparado?',drawJoseQuizPortrait,[['SÍ',joseQuizInstructions],['NO',joseQuizGameOver]]);
 }
-function joseQuizInstructions(){
+function joseQuizInstructions(){globalThis.musicCue?.('jose');
  specialScene('JoseQuiz','Responde las ocho preguntas de verdadero o falso. Necesitas al menos cinco aciertos para conseguir la recompensa. Si llegas al tercer fallo, se acaba la partida.',drawJoseQuizPortrait,[['EMPEZAR',()=>{
   joseAnswers=[];showJoseQuestion();
  }]]);
 }
-function showJoseQuestion(){
+function showJoseQuestion(){globalThis.musicCue?.('jose');
  const [question]=joseQuestions[joseAnswers.length];
  specialScene('Jose',question,drawJoseQuizPortrait,[['VERDADERO',()=>answerJoseQuestion(true)],['FALSO',()=>answerJoseQuestion(false)]],true,'jose-quiz');
  const [trueButton,falseButton]=app.querySelector('.story-buttons').children;
@@ -75,7 +75,7 @@ function drawJoseBack(head,skin){
  line([[-4.7,3.2],[-1.5,3.6],[2.1,3.6],[4.7,3.1]],'#252631',.6);
  ctx.restore();
 }
-function showJoseQuizPrize(){
+function showJoseQuizPrize(){globalThis.musicCue?.('jose');
  if(typeof completeMinigame==='function'&&completeMinigame('jose'))return;
  specialScene('Jose','Eres increíble, sabía que lo podías conseguir. Ahora empieza el Camín de verdad. ¡Vamos!',time=>{
   drawDevaLandscape();

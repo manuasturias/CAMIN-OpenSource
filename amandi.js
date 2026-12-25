@@ -102,7 +102,7 @@ function drawAmandiHiker(id,x,y,scale,dir,time,mouth=0,faceTint){
  figure(id,x,y,scale,dir,false,still.matches?0:swing*1.5,{plain:true,amandiPack:true,mouth,faceTint,smoothPosition:true});
  pole(dir,id===4||id===2);
 }
-function showWalkToAmandi(){
+function showWalkToAmandi(){globalThis.musicCue?.('amandi');
  const duration=10000;
  const lines=[
   [0,'Luego depende de las bandas, esas son las bandas de VHF,'],
@@ -147,7 +147,7 @@ function showWalkToAmandi(){
  }
  queueLine(1);
 }
-function showAmandiBriefing(){
+function showAmandiBriefing(){globalThis.musicCue?.('amandi');
  specialScene('Mariño','Ya estamos en Amandi y voy a necesitar algo pa beber, que estoy reventao. Seguramente tendremos que recargar las botellas y alguna cosina más.',time=>{
   drawAmandiBackdrop(3,time);drawAmandiBar();
   ctx.save();ctx.translate(98,19);ctx.scale(4.1,4.1);
@@ -295,7 +295,7 @@ function refreshAmandi(copy=''){
  updateAmandiAction();
 }
 function updateAmandiAction(){
- const spot=!amandiChoices&&!amandiTarget&&!amandiCrossing?amandiSpots().find(p=>p.id===amandiSelected&&Math.hypot(p.x-amandi.x,p.y-amandi.y)<65):null;
+ const spot=!amandiChoices&&!amandiTarget&&!amandiCrossing?(amandiSpots().find(p=>p.id===amandiSelected&&Math.hypot(p.x-amandi.x,p.y-amandi.y)<65)??nearbyMapSpot(amandiSpots(),amandi.x,amandi.y)):null;
  if(spot)amandi.dir=Math.sign(spot.x-amandi.x)||amandi.dir;actionPanel(spot,spot?.kind,interactAmandi);
 }
 function tickAmandi(now,elapsed){
@@ -448,7 +448,7 @@ function amandiFishingQuestion(index){
  }]]);
 }
 
-function showAmandiWaiter(paid){
+function showAmandiWaiter(paid){globalThis.musicCue?.('amandi');
  specialScene('Camarero',paid?'Muchas gracias, chavales, que tengáis un buen camín.':'Tomo nota, ahora os lo llevo.',time=>{
   rect(0,0,200,138,'#797958');
   for(const y of [27,52]){
@@ -476,7 +476,7 @@ function showAmandiWaiter(paid){
   playEffect(paid?'coins':'success');mountAmandi();
  }]]);
 }
-function showAmandiKeyRetrieval(){
+function showAmandiKeyRetrieval(){globalThis.musicCue?.('amandi');
  specialScene('Mariño','¡Aquí hay un trozo de la llave!',time=>{
   drawAmandiBackdrop(2,time);drawAmandiChapel();
   const progress=still.matches?1:Math.min(1,time/1100);
@@ -488,7 +488,7 @@ function showAmandiKeyRetrieval(){
  const controls=app.querySelector('.story-buttons');
  controls.hidden=true;sceneCue={delay:1100,action:()=>{controls.hidden=false}};
 }
-function assembleAmandiKey(){
+function assembleAmandiKey(){globalThis.musicCue?.('amandi');
  amandi.key=true;
  playEffect('success');
  specialScene('Llave de la Cueva','¡Enhorabuena! Has encontrado la tercera pieza de la Llave de la Cueva. Aún quedan cinco. Reúnelas durante el Camín para poder entrar en la cueva.',time=>{

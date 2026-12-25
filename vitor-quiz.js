@@ -39,7 +39,7 @@ function drawVitorClose(time,id=3,angry=false,flag=false){
  ctx.restore();
  if(flag)for(let i=0;i<64;i++)rect(seed(i+819)*200,(i*13+time*.04)%180,2,1.4,['#f4d26a','#7ba9dd','#a0d1aa','#e99baf'][i%4]);
 }
-function showVitorQuizIntro(step=0){
+function showVitorQuizIntro(step=0){globalThis.musicCue?.('vitor');
  const lines=[
   ['Vítor','Mira, Pilo, ¿sabes cómo se llaman estas construcciones típicas asturianas que hay en Sietes?'],
   ['Pilo','¡Claro! Son aparcamientos elevados pa tractores pequeños. Así no se mojan cuando llueve.'],
@@ -49,7 +49,7 @@ function showVitorQuizIntro(step=0){
  specialScene(name,text,t=>drawVitorClose(t,id,step===2),
   step<2?[['HABLAR',()=>showVitorQuizIntro(step+1)]]:[['SÍ',showVitorInstructions],['NO',showVitorGameOver]],true,'vitor-quiz');
 }
-function showVitorInstructions(){
+function showVitorInstructions(){globalThis.musicCue?.('vitor');
  specialScene('VítorQuiz','Responde correctamente las ocho preguntas. Puedes cometer dos errores: al tercer fallo termina la partida. Necesitas al menos cinco aciertos para seguir el Camín.',t=>drawVitorClose(t),[['EMPEZAR',()=>{vitorAnswers=[];showVitorQuestion()}]],true,'vitor-quiz');
 }
 function addVitorProgress(){
@@ -61,7 +61,7 @@ function addVitorProgress(){
  }
  app.querySelector('.story-scene').append(progress);
 }
-function showVitorQuestion(){
+function showVitorQuestion(){globalThis.musicCue?.('vitor');
  const [question,answers]=vitorQuestions[vitorAnswers.length];
  specialScene('Vítor',question,t=>drawVitorClose(t),answers.map((answer,index)=>[answer,()=>answerVitorQuestion(index)]),true,'vitor-quiz');
  addVitorProgress();
@@ -81,7 +81,7 @@ function showVitorGameOver(){
   drawGameOverIris(time,1500);
  },[['REINTENTAR',showVitorInstructions],['SALIR',cover]]);
 }
-function showVitorReward(){
+function showVitorReward(){globalThis.musicCue?.('vitor');
  if(typeof completeMinigame==='function'&&completeMinigame('vitor'))return;
  playEffect('success');
  specialScene('Vítor','Eres increíble, sabía que lo podías conseguir. Te mereces seguir con nosotros en el Camín. ¡Vamos!',t=>drawVitorClose(t,3,false,true),[['A CAMINAR',showAnayoTransition],['GUARDAR',()=>saveJanoChapter('vitorVictory')]],true,'vitor-quiz');

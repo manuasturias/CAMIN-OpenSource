@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><link rel="icon" href="favicon.svg"><script src="minigame-replay-guard.js?v=1"></script><meta charset="utf-8"><script src="interaction-spacing.js?v=objects415"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#131c25"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="favicon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="CAMÍN"><title>CAMÍN · Desarrollo no oficial</title><style>
+<html lang="es"><head><link rel="icon" href="favicon.svg"><script src="minigame-replay-guard.js?v=1"></script><meta charset="utf-8"><script src="interaction-spacing.js?v=audit440"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#131c25"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="favicon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="CAMÍN"><title>CAMÍN · Desarrollo no oficial</title><style>
 *{box-sizing:border-box}body{margin:0;background:#101720;color:#f9edcf;font:16px system-ui,sans-serif}main{max-width:480px;min-height:var(--game-height);margin:auto;background:#182530;box-shadow:0 0 60px #05080c;position:relative}canvas{display:block;width:100%;image-rendering:pixelated;background:#253949}h1,h2,h3,p{margin:0}h1,h2,h3,.tag,button,a.button,small{font-family:ui-monospace,monospace}h1{font-size:clamp(62px,18vw,100px);letter-spacing:-.09em;line-height:.95;color:#ffe6a2;text-shadow:4px 5px #482c26}h2{font-size:clamp(21px,6vw,31px);letter-spacing:-.04em}p{line-height:1.45}.cover{position:relative}.title{position:absolute;inset:13% 10px auto;text-align:center}.title p{font-weight:bold;margin:12px 0}.tag{display:inline-block;background:#f8cf76;color:#271e23;padding:4px 12px;font-weight:bold;letter-spacing:.17em}.panel{padding:16px 20px 22px;border-top:2px solid #52636a}.stack{display:grid;gap:12px}.portrait{position:relative}.name{color:#ffe4a3}button,a.button{appearance:none;border:1px solid #91a6aa;border-bottom:4px solid #101720;background:#31444d;color:#fff4da;min-height:46px;padding:8px 12px;font-size:16px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation}button:active,a.button:active{transform:translateY(2px)}button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:2px}.gold{background:#f2c873!important;color:#231e23!important;border-color:#e8ad58!important;border-bottom-color:#855638!important;border-radius:12px}.big{font-size:24px;min-height:58px;width:100%}.arrow{font-size:28px;line-height:1;width:75px;justify-self:end}.stats{display:grid;gap:9px}.stat{display:grid;grid-template-columns:112px 1fr 30px;align-items:center;gap:8px;font:700 13px ui-monospace,monospace}.track{height:12px;border:2px solid #587078;background:#101720}.fill{height:100%;box-shadow:inset 0 3px #ffffff35}.map{position:relative}.hud{position:absolute;top:8px;left:9px;display:flex;gap:4px;background:#101720c9;padding:5px;border:1px solid #64767b}.cross{width:23px;height:25px;color:#98a3a6}.cross.on{color:#ffd570;filter:drop-shadow(0 0 4px #ffd570)}.hint{position:absolute;top:54px;left:9px;width:42px;min-height:42px;font-size:22px;padding:0}.hint:disabled{opacity:.48;cursor:default}.place{position:absolute;right:8px;top:8px;padding:6px;background:#101720da;color:#fff0ce;text-align:right;font-size:11px}.tutorial{padding:8px 12px;background:#f1cf85;color:#271f23;font-size:14px;font-weight:700}.gamepanel{padding:10px 12px;display:grid;gap:8px}.dialogue{min-height:55px;font-size:14px}.controls{display:flex;align-items:center;justify-content:space-between;gap:12px}.action{min-width:116px}.action:disabled{opacity:.55;cursor:default}.choices{display:grid;gap:5px}.choices button{text-align:left;font:600 14px system-ui,sans-serif;min-height:42px}.photo{margin:12px 20px;background:#f9eccd;padding:8px 8px 13px;color:#302522;text-align:center;transform:rotate(-1deg)}.ending{text-align:center}.art{max-height:calc(var(--game-height) * 0.42);object-fit:contain}.cover canvas{max-height:calc(var(--game-height) * 0.78);object-fit:cover}.note{color:#adbec0;font-size:12px}.missionheader{font-size:12px;color:#ffe4a3;letter-spacing:.1em}
 main{display:flex;flex-direction:column;font-size:18px}
 .map{min-height:0;overflow:hidden}
@@ -144,7 +144,7 @@ main[data-screen="welcome"] .portrait{min-height:clamp(175px,calc(var(--game-hei
 .cider-controls button[data-pressed="true"]{filter:brightness(1.5);transform:translateY(3px)}
 .cider-feedback{margin:0;padding:5px 12px 12px;font-size:14px;background:#1a2b36;color:#fff0cf}
 .story-scene.statue-puzzle{height:var(--game-height);min-height:0}
-.statue-puzzle>canvas{flex:1 1 0;min-height:0;max-height:none;object-fit:fill;touch-action:none}
+.statue-puzzle>canvas{flex:1 1 0;min-height:0;max-height:none;object-fit:contain;object-position:center;touch-action:none}
 .statue-puzzle .story-copy{flex:0 0 auto;padding:12px}
 .statue-puzzle button:disabled{background:#70777a!important;color:#bdc3c3!important;border-color:#858d90!important;cursor:default;box-shadow:none}
 .statue-ready{animation:statue-glow 1s ease-in-out infinite alternate}
@@ -469,6 +469,8 @@ main[data-screen="llames-breakfast"]{height:var(--game-height);height:var(--game
 .promise-game header{position:relative;justify-content:center;min-height:72px;padding:12px 52px 20px}.promise-blood-title{position:relative;display:block;text-align:center;font-family:Georgia,serif;font-weight:1000;font-size:clamp(18px,5vw,25px);line-height:1.05;color:#d82c43;text-shadow:0 2px #6b1426,1px 3px #340e19,0 0 6px #b51c3360;letter-spacing:.3px}.promise-blood-title:after{content:"";position:absolute;left:8%;right:8%;top:100%;height:13px;background:linear-gradient(#c2263d,#72162a);clip-path:polygon(0 0,100% 0,100% 12%,91% 12%,90% 50%,89% 12%,76% 12%,75% 85%,73% 100%,71% 85%,70% 12%,52% 12%,51% 45%,49% 55%,47% 12%,31% 12%,30% 80%,28% 90%,26% 12%,12% 12%,11% 45%,9% 50%,7% 12%,0 12%)}
 .nun-reward .story-buttons{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;gap:12px}.nun-reward .story-buttons .icon-save{width:48px;height:48px;min-height:48px;padding:8px;justify-self:end}
 .story-scene.promise-reward>canvas{object-fit:contain;object-position:center;background:#172b32}
+.cover .cover-music{position:absolute;z-index:6;left:14px;top:max(14px,env(safe-area-inset-top));width:45px;height:45px;min-height:0;padding:0;display:grid;place-items:center;border:2px solid #f5d485;border-radius:50%;background:#213541e8;color:#ffe099;box-shadow:0 3px 6px #10172055}
+.cover .cover-music[aria-pressed=true]{color:#1b3441;background:#ffe099}
 .beta-seal{position:absolute;z-index:4;right:12px;top:max(12px,env(safe-area-inset-top));width:82px;aspect-ratio:1;border:3px double #f5d485;border-radius:50%;background:#233e47ed;box-shadow:0 2px 6px #0007,inset 0 0 0 4px #233e47,inset 0 0 0 5px #bc9d60;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(12deg);color:#ffe7a5;font-family:ui-monospace,monospace;text-shadow:0 1px #121e25;pointer-events:none}.beta-seal span{font-size:9px;letter-spacing:1px}.beta-seal strong{font-size:20px;line-height:1.15;letter-spacing:1px}.beta-seal b{font-size:18px;line-height:1.1}
 .beta-seal{gap:2px}.beta-seal strong,.beta-seal b{display:block;width:100%;text-align:center;line-height:1;margin:0;padding:0}.beta-seal strong{letter-spacing:0;font-size:21px}.beta-seal b{font-size:18px;white-space:nowrap;letter-spacing:0}
 .story-scene.early-full{height:var(--game-height);min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}.story-scene.early-full>canvas{width:100%;height:100%;min-height:0;max-height:none;object-fit:contain;background:#667572}.early-full .story-copy{padding:12px 18px 16px}.early-full .story-copy p{font-size:clamp(14px,4vw,18px)}
@@ -612,13 +614,17 @@ main .dialogue,main .dialogue p,main .choices button,main .interaction-prompts b
 .cf-end-notes .story-copy{flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px;background:#000;padding:76px 24px 18px;min-height:0;overflow:auto}
 .cf-end-notes .story-copy>p:not(.save-feedback){flex:1;display:block;align-content:center;font:clamp(18px,5.3vw,25px)/1.65 system-ui,sans-serif;background:none;border:0;box-shadow:none;padding:0;text-align:center;color:#fff}
 .cf-end-notes .story-buttons{flex:none;width:100%;margin-top:auto}
-.cf-rolling-credits{display:grid!important;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+.cf-rolling-credits{display:grid!important;grid-template-rows:minmax(0,1fr);overflow:hidden}
 .cf-credit-window{position:relative;overflow:hidden;min-height:0;mask-image:linear-gradient(transparent,#000 7%,#000 93%,transparent)}
 .cf-credit-roll{text-align:center;padding:0 20px;animation:cf-credits-rise 115s linear both;color:#fff}
-.cf-credit-roll h1{font-size:64px;letter-spacing:-3px;margin:0 0 24px}.cf-credit-roll h2{font-size:23px;margin:20px 0 60px}.cf-credit-roll section{margin-bottom:40px}.cf-credit-roll section p{font-size:17px;color:#c5c6c8;margin-bottom:8px}.cf-credit-roll strong{font:700 23px/1.4 system-ui,sans-serif}.cf-rolling-credits .story-copy{background:#000;padding:14px 18px;z-index:2}
+.cf-credit-roll h1{font-size:64px;letter-spacing:-3px;margin:0 0 24px}.cf-credit-roll h2{font-size:23px;margin:20px 0 60px}.cf-credit-roll section{margin-bottom:40px}.cf-credit-roll section p{font-size:17px;color:#c5c6c8;margin-bottom:8px}.cf-credit-roll strong{font:700 23px/1.4 system-ui,sans-serif}.cf-rolling-credits .story-copy{display:none!important}
 @keyframes cf-credits-rise{from{transform:translateY(calc(var(--game-height) * 0.78))}to{transform:translateY(-100%)}}
 @media(prefers-reduced-motion:reduce){.cf-credit-window{overflow:auto;mask-image:none}.cf-credit-roll{animation:none;padding-top:70px}}
 
+
+.cf-jano-post .story-copy h2{color:#ffe0a2;text-align:center;font-size:clamp(20px,5vw,25px)}
+.cf-jano-post .story-copy>.speech{font-size:clamp(17px,4.4vw,21px);line-height:1.45;margin:0;text-align:center}
+.cf-jano-post .story-buttons>button{width:100%}
 
 /* The game frame already clears the viewport's safe areas. */
 main{--toolbar-inset:8px;--toolbar-gap:4px;--toolbar-button-size:44px}
@@ -809,14 +815,28 @@ main .dialogue.has-speech:not(:has(>strong))>.speech{grid-column:1}
  width:var(--adaptive-width)!important;max-width:none!important;height:var(--game-height)!important;max-height:var(--game-height)!important;min-height:0!important;margin:0!important;
  transform:scale(var(--adaptive-scale,1))!important;transform-origin:top left!important;
 }
-main[data-screen="card"]>.panel,main[data-screen="welcome"]>.welcome-panel{min-height:0;flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain}
+main[data-screen="welcome"]>.welcome-panel{min-height:0;flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain}
+/* Character cards reserve three independent rows: portrait, all five stats, navigation.
+   The fitted outer game frame already accounts for the device safe areas. */
+main[data-screen="card"]{display:grid;grid-template-rows:minmax(100px,1fr) minmax(0,auto) auto;overflow:hidden}
+main[data-screen="card"]>.portrait{min-height:0;max-height:none;background:#1d2c3b}
+main[data-screen="card"]>.portrait>canvas{object-fit:contain}
+main[data-screen="card"]>.panel{min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;gap:clamp(7px,calc(var(--game-height)*.013),12px);padding:12px 16px 8px}
+main[data-screen="card"] .name{text-align:center;font-size:clamp(20px,calc(var(--adaptive-width,100vw)*.06),31px);line-height:1.15}
+main[data-screen="card"] .biography{font-size:clamp(15px,calc(var(--game-height)*.024),17px);line-height:1.32;padding:8px 10px}
+main[data-screen="card"] .stats{gap:clamp(4px,calc(var(--game-height)*.008),8px)}
+main[data-screen="card"] .stat{font-size:clamp(14px,calc(var(--adaptive-width,100vw)*.038),16px);grid-template-columns: minmax(106px,auto) minmax(0,1fr) 32px;gap:8px;line-height:1.2}
+main[data-screen="card"] .track{height:14px}
+main[data-screen="card"]>.card-nav{position:static;background:#182530;padding:8px 16px 12px;z-index:auto;align-items:center}
+main[data-screen="card"]>.card-nav button{min-height:46px}
+
 
 :root[data-adaptive-frame] main.has-interaction-dock .gamepanel{position:static!important;height:auto!important;max-height:none!important}
 :root[data-adaptive-frame] main.has-interaction-dock .interaction-copy{display:flex;flex-direction:column;align-items:stretch;gap:8px}
 :root[data-adaptive-frame] main.has-interaction-dock .interaction-copy>*{flex:0 0 auto}
 :root[data-adaptive-frame] main.has-interaction-dock .dialogue.has-speech{height:auto!important;min-height:max-content;align-content:start}
 
-:root[data-adaptive-frame] main[data-screen="card"] .card-nav{position:sticky;bottom:0;background:#182530;padding-block:6px;z-index:2}
+
 
 /* Five-cross progress plaques reserve their own room in the shared toolbar. */
 main .map .hud:has(>:nth-child(5)){width:124px;gap:2px!important;padding-inline:4px!important}
@@ -870,6 +890,24 @@ main .transfer-back>span{font-size:25px;line-height:1}
 @media(max-width:380px){.save-transfer-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px;gap:7px}main .save-transfer-actions button{min-height:65px;padding:8px 6px;gap:5px;font-size:12px}main .save-transfer-actions svg{width:20px!important;height:25px!important}main .save-transfer-actions .save-help svg{width:28px!important;height:28px!important}main .save-transfer-actions button::before,main .save-transfer-actions button::after{width:9px;height:9px}.save-transfer-dialog{padding-inline:16px}}
 .save-transfer-status{margin:0;font-size:14px;line-height:1.4;color:#ffe4a3;max-height:80px;overflow:auto}
 .save-transfer-status:empty{display:none}
+.sound-menu.mix-open{height:var(--game-height);overflow-y:auto;gap:clamp(6px,1.3vh,14px);justify-content:flex-start;padding:12px 6% 14px!important}
+.mix-open>*{flex-shrink:0}
+.mix-open .sound-art{margin-top:auto;height:clamp(68px,15vh,130px);width:clamp(135px,23vh,180px)}
+.mix-open .sound-art svg{margin:0;height:100%;width:auto}
+.mix-open h2{margin:0;font:800 clamp(21px,3.8vh,30px)/1.12 ui-monospace,monospace}
+.mix-open .narration{margin:0 auto 4px;max-width:390px;font-size:clamp(14px,2vh,17px);line-height:1.3}
+.mix-open .big{min-height:44px;padding:8px;margin:0}
+.mix-mode{display:flex;gap:10px;width:100%;max-width:432px;align-self:center}
+.mix-mode button.big{flex:1;min-width:0;width:auto;font-size:clamp(13px,3.7vw,17px);padding:7px 3px}
+.mix-mode button[aria-pressed="false"]{background:#152631;color:#ffe1a0;border:1px solid #d5ab61;box-shadow:none}
+.mix-open .mix-ok{width:100%;max-width:432px;align-self:center}
+@media(max-height:680px){.mix-open .narration{display:none}.mix-open .sound-art{height:clamp(54px,12vh,80px)}}
+.mix-controls{width:100%;max-width:432px;align-self:center;padding:14px 16px 9px;border:1px solid #c5a66980;border-radius:12px;background:#0d192780;box-shadow:inset 0 2px 6px #0003}
+.mix-controls label{display:block;text-align:left;font:bold 15px/1.3 ui-monospace,monospace}
+.mix-controls output{float:right;color:#ffd47d}
+.mix-controls input{display:block;width:100%;margin:0 0 5px;height:clamp(27px,4.7vh,42px);accent-color:#f5c872;cursor:pointer;touch-action:pan-y}
+.sound-menu.mix-open .sound-back{position:static;transform:none;margin:0 auto auto!important}
+.sound-menu [hidden]{display:none!important}
 </style><style>
 main .cider-controls button svg{width:100%!important;height:100%!important;max-width:none;max-height:none}
 main .cider-controls{justify-content:center;gap:12px;padding:17px 14px;background:linear-gradient(#2c3b4a,#17222e);border-top:2px solid #637385}
@@ -967,6 +1005,22 @@ main[data-screen="jano-drive"] .drive-distance::before{content:'KM RESTANTES';po
 .story-scene.miguel19-reward{height:var(--game-height);min-height:0;grid-template-rows:minmax(0,1fr) auto}
 .story-scene.miguel19-reward>canvas{width:100%;height:100%;min-height:0;max-height:none;object-fit:fill}
 .story-scene.miguel19-reward .story-copy{margin:0}
+
+/* Game gestures belong to CAMÍN, not the browser. Preserve save-management
+   selection, editable controls, scrolling and custom pointer-driven dragging. */
+#app:not([data-screen="saves"]),
+#app:not([data-screen="saves"]) * {
+ -webkit-user-select:none!important;
+ user-select:none!important;
+ -webkit-touch-callout:none!important;
+ -webkit-user-drag:none;
+}
+#app:not([data-screen="saves"]) :is(input,textarea,[contenteditable="true"],[contenteditable="plaintext-only"]),
+#app:not([data-screen="saves"]) :is([contenteditable="true"],[contenteditable="plaintext-only"]) * {
+ -webkit-user-select:text!important;
+ user-select:text!important;
+ -webkit-touch-callout:default!important;
+}
 </style></head><body><main id="app"></main><script>
 const app=document.querySelector('#app');
 const people=[
@@ -1385,8 +1439,19 @@ function arrow(handler){
  const button=app.querySelector('.arrow:not(.back)');button.onclick=handler;button.focus({preventScroll:true});
 }
 function cover(){
- screen='cover';sceneStart=gameNow();app.dataset.screen=screen;app.innerHTML='<div class="cover"><div class="beta-seal" aria-label="BETA 0.9.1"><strong>BETA</strong><b>0.9.1</b></div>'+canvas(200,coverHeight,'Cinco senderistas en un camino asturiano junto a la Cruz de la Victoria y la Santina')+'<div class="title"><svg class="title-ornament" viewBox="0 0 160 44" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><circle cx="80" cy="21" r="17"/><circle cx="80" cy="21" r="19.5" opacity=".55"/><path id="triskel-arm" d="M80 23c8-4 9-11 3-13-5-2-9 4-5 7 2 2 5-1 3-2"/><use href="#triskel-arm" transform="rotate(120 80 21)"/><use href="#triskel-arm" transform="rotate(240 80 21)"/><path d="M61 30C44 46 23 24 11 31c-9 5 2 13 6 7 2-3-3-5-4-2m49-6C49 29 38 20 40 12m59 18c17 16 38-6 50 1 9 5-2 13-6 7-2-3 3-5 4-2m-49-6c13-1 24-10 22-18"/></svg><h1>CAMÍN</h1><p>Edición de desarrollo · No oficial</p></div><div class="cover-actions"><button type="button" class="cover-play"><span class="cover-play-sign"><span class="cover-play-mark" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="24" cy="24" r="17.6" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="1.7 1.5"/><path id="cover-sign-arm" fill="currentColor" d="M24 24c1-8-4-13-11-11 6-4 14-1 16 5 1 5-1 8-4 9z"/><use href="#cover-sign-arm" transform="rotate(120 24 24)"/><use href="#cover-sign-arm" transform="rotate(240 24 24)"/><circle cx="24" cy="24" r="3.1" fill="currentColor"/></svg></span><span class="cover-play-label">CAMÍN A<br>CUADONGA</span></span></button></div></div>';
- prepareCanvas();coverArt();app.querySelector('button').onclick=showSoundMenu;window.scrollTo(0,0);
+ screen='cover';sceneStart=gameNow();app.dataset.screen=screen;app.innerHTML='<div class="cover"><div class="beta-seal" aria-label="RC 1.0"><strong>RC</strong><b>1.0</b></div>'+canvas(200,coverHeight,'Cinco senderistas en un camino asturiano junto a la Cruz de la Victoria y la Santina')+'<div class="title"><svg class="title-ornament" viewBox="0 0 160 44" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><circle cx="80" cy="21" r="17"/><circle cx="80" cy="21" r="19.5" opacity=".55"/><path id="triskel-arm" d="M80 23c8-4 9-11 3-13-5-2-9 4-5 7 2 2 5-1 3-2"/><use href="#triskel-arm" transform="rotate(120 80 21)"/><use href="#triskel-arm" transform="rotate(240 80 21)"/><path d="M61 30C44 46 23 24 11 31c-9 5 2 13 6 7 2-3-3-5-4-2m49-6C49 29 38 20 40 12m59 18c17 16 38-6 50 1 9 5-2 13-6 7-2-3 3-5 4-2m-49-6c13-1 24-10 22-18"/></svg><h1>CAMÍN</h1><p>Edición de desarrollo · No oficial</p></div><div class="cover-actions"><button type="button" class="cover-play"><span class="cover-play-sign"><span class="cover-play-mark" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="24" cy="24" r="17.6" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="1.7 1.5"/><path id="cover-sign-arm" fill="currentColor" d="M24 24c1-8-4-13-11-11 6-4 14-1 16 5 1 5-1 8-4 9z"/><use href="#cover-sign-arm" transform="rotate(120 24 24)"/><use href="#cover-sign-arm" transform="rotate(240 24 24)"/><circle cx="24" cy="24" r="3.1" fill="currentColor"/></svg></span><span class="cover-play-label">CAMÍN A<br>CUADONGA</span></span></button></div></div>';
+ prepareCanvas();coverArt();app.querySelector('.cover-play').onclick=showSoundMenu;
+ const music=document.createElement('button');
+ music.className='cover-music';
+ beginCoverMusic();
+ function refreshMusic(){
+  music.setAttribute('aria-label',soundEnabled?'Silenciar portada':'Escuchar música de portada');
+  music.setAttribute('aria-pressed',String(soundEnabled));
+  music.innerHTML='<svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>'+(soundEnabled?'<path d="M16 8q4 4 0 8M19 5q7 7 0 14"/>':'<path d="m16 9 6 6m0-6-6 6"/>')+'</svg>';
+ }
+ music.onclick=()=>{setGameSound(!soundEnabled);syncCaminScore();refreshMusic()};
+ refreshMusic();app.querySelector('.cover').append(music);
+ window.scrollTo(0,0);
 }
 function drawWelcomeForest(time,animated){
  mountains(200,126,false);
@@ -1426,7 +1491,7 @@ function welcome(){
 }
 function card(i){
  const p=people[i];cardId=i;sceneStart=gameNow();screen='card';app.dataset.screen=screen;
- app.innerHTML='<div class="portrait">'+canvas(200,120,presentationNames[i]+' · '+portraitActions[i])+'</div>'+'<div class="panel stack"><h2 class="name">'+presentationNames[i]+'</h2><p class="biography narration">'+biographies[i]+'</p><div class="stats">'+p.stats.map((n,j)=>'<div class="stat"><span>'+['Resistencia','Fuerza','Inteligencia','Sociabilidad','Suerte'][j]+'</span><div class="track" aria-hidden="true"><div class="fill" style="width:'+n+'%;background:'+colors[j]+'"></div></div><span>'+n+'</span></div>').join('')+'</div><div class="card-nav"><button class="arrow back" aria-label="Volver a la pantalla anterior">←</button><button class="gold arrow next" aria-label="'+(i===4?'Comenzar la partida':'Siguiente personaje')+'">➜</button></div></div>';
+ app.innerHTML='<div class="portrait">'+canvas(200,120,presentationNames[i]+' · '+portraitActions[i])+'</div>'+'<div class="panel stack"><h2 class="name">'+presentationNames[i]+'</h2><p class="biography narration">'+biographies[i]+'</p><div class="stats">'+p.stats.map((n,j)=>'<div class="stat"><span>'+['Resistencia','Fuerza','Inteligencia','Sociabilidad','Suerte'][j]+'</span><div class="track" aria-hidden="true"><div class="fill" style="width:'+n+'%;background:'+colors[j]+'"></div></div><span>'+n+'</span></div>').join('')+'</div></div><div class="card-nav"><button class="arrow back" aria-label="Volver a la pantalla anterior">←</button><button class="gold arrow next" aria-label="'+(i===4?'Comenzar la partida':'Siguiente personaje')+'">➜</button></div>';
  prepareCanvas();portrait(i,0,true);app.querySelector('.back').onclick=i===0?welcome:()=>card(i-1);arrow(i===4?()=>start():()=>card(i+1));window.scrollTo(0,0);
 }
 const spots=[
@@ -2057,5 +2122,5 @@ function loop(frameTime){
   else drawChase(elapsed);
  }
 }
-</script><script src="sound.js"></script><script src="aviles.js?v=top-toolbar422"></script><script src="scenes.js?v=top-toolbar422"></script><script src="bus.js?v=gallery92"></script><script src="xixon.js?v=spacing413-scene-polish65"></script><script src="xixon-missions.js?v=deva-bridge71"></script><script src="jose-quiz.js?v=gallery92"></script><script src="staff-trail.js?v=gallery92"></script><script src="ascent.js?v=gallery92"></script><script src="river-descent.js?v=gallery92"></script><script src="forest-picnic.js?v=speaker-left73"></script><script src="amandi.js?v=spacing413-filming82"></script><script src="miguel-trail.js?v=gallery92"></script><script src="blueberries.js?v=gallery92"></script><script src="brecena-art.js?v=shower429"></script><script src="brecena.js?v=arrival426"></script><script src="more-cider.js?v=gallery92"></script><script src="broken-statue.js?v=sun-behind94"></script><script src="pilo-backpack.js?v=gallery92"></script><script src="jano-drive.js?v=smoke-right407-delivery-speakers96"></script><script src="vitor-quiz.js?v=gallery92"></script><script src="anayo.js?v=spacing413-npcs408-town-signs83"></script><script src="hunt-thirteen.js?v=gallery92"></script><script src="anayo-dessert.js"></script><script src="anayo-church.js?v=spacing413-key6"></script><script src="miyares.js?v=center-posts84"></script><script src="poem-fourteen.js?v=reading409"></script><script src="llames.js?v=toolbar7"></script><script src="llames-art.js?v=spacing413-npcs411"></script><script src="llames-checkin.js"></script><script src="llames-volvo.js"></script><script src="llames-walk.js"></script><script src="llames-night.js?v=llames93"></script><script src="mosquito-fifteen.js?v=reward-only-save"></script><script src="pilo-hide.js?v=gallery92"></script><script src="llames-special.js"></script><script src="puente-eighteen.js?v=gallery92"></script><script src="cangas.js?v=river417-spacing413-toolbar7"></script><script src="cangas-art.js?v=river418-npcs416"></script><script src="cangas-final.js?v=portrait421-river417-gallery92"></script><script src="santina-twenty.js?v=speakers420-muninn97"></script><script src="promise-twentyone.js?v=gallery92"></script><script src="cuadonga-nine.js?v=objects415-crosses12"></script><script src="cuadonga-finale.js?v=top-toolbar422"></script><script src="cuadonga-detail.js?v=visit3"></script><script src="cuadonga-visit.js?v=fixed-dock11"></script><script src="llames-interaction-spacing.js?v=objects415-closer411"></script><script src="save-notice.js?v=1"></script><script src="cuadonga-fullart.js?v=key6"></script>
-<script src="hint-bulbs.js?v=1"></script><script src="cave-finale-upgrade.js?v=ps17"></script><script src="epilogue-cinema.js?v=paradise76"></script><script src="cuadonga-miracles.js?v=insert27"></script><script src="interaction-dock.js?v=brecena-dialogue425"></script><script src="viewport-fit.js?v=adaptive-frame77"></script><script src="mobile-app.js?v=clean-heading63"></script><script src="full-scene-art.js?v=layouts419-scene-polish65"></script><script src="save-transfer.js?v=original-buttons99"></script><link rel="stylesheet" href="minigame-gallery.css?v=covers97"><script src="minigame-gallery.js?v=covers97"></script><script>if(!bootMinigameReplay())cover();requestAnimationFrame(loop);</script></body></html>
+</script><script src="synth.js?v=sendas432"></script><script src="sound.js?v=audit440"></script><script src="soundtrack.js?v=jano451"></script><script src="aviles.js?v=raven445"></script><script src="scenes.js?v=ost431"></script><script src="bus.js?v=ost431"></script><script src="xixon.js?v=ost431"></script><script src="xixon-missions.js?v=ost431"></script><script src="jose-quiz.js?v=ost431"></script><script src="staff-trail.js?v=ost431"></script><script src="ascent.js?v=ost431"></script><script src="river-descent.js?v=ost431"></script><script src="forest-picnic.js?v=ost431"></script><script src="amandi.js?v=audit440"></script><script src="miguel-trail.js?v=ost431"></script><script src="blueberries.js?v=ost431"></script><script src="brecena-art.js?v=jano451"></script><script src="brecena.js?v=audit440"></script><script src="more-cider.js?v=restore443"></script><script src="broken-statue.js?v=drag435"></script><script src="pilo-backpack.js?v=ost431"></script><script src="jano-drive.js?v=ost431"></script><script src="vitor-quiz.js?v=ost431"></script><script src="anayo.js?v=audit440"></script><script src="hunt-thirteen.js?v=audit442"></script><script src="anayo-dessert.js?v=audit440"></script><script src="anayo-church.js?v=audit440"></script><script src="miyares.js?v=ost431"></script><script src="poem-fourteen.js?v=touch436"></script><script src="llames.js?v=senora447"></script><script src="llames-art.js?v=spacing413-npcs411"></script><script src="llames-checkin.js?v=volvogate449"></script><script src="llames-volvo.js?v=volvogate449"></script><script src="llames-walk.js?v=ost431"></script><script src="llames-night.js?v=volvogate449"></script><script src="mosquito-fifteen.js?v=reward-only-save"></script><script src="pilo-hide.js?v=hide448"></script><script src="llames-special.js?v=keydock450"></script><script src="puente-eighteen.js?v=ost431"></script><script src="cangas.js?v=audit440"></script><script src="cangas-art.js?v=river418-npcs416"></script><script src="cangas-final.js?v=ost431"></script><script src="santina-twenty.js?v=audit442"></script><script src="promise-twentyone.js?v=promise444"></script><script src="cuadonga-nine.js?v=ost431"></script><script src="cuadonga-finale.js?v=jano451"></script><script src="cuadonga-detail.js?v=visit3"></script><script src="cuadonga-visit.js?v=fixed-dock11"></script><script src="llames-interaction-spacing.js?v=volvo439"></script><script src="save-notice.js?v=1"></script><script src="cuadonga-fullart.js?v=key6"></script>
+<script src="hint-bulbs.js?v=1"></script><script src="cave-finale-upgrade.js?v=ost431"></script><script src="epilogue-cinema.js?v=credits452"></script><script src="cuadonga-miracles.js?v=insert27"></script><script src="interaction-dock.js?v=keydock450"></script><script src="viewport-fit.js?v=replay-frame438"></script><script src="mobile-app.js?v=clean-heading63"></script><script src="full-scene-art.js?v=layouts419-scene-polish65"></script><script src="save-transfer.js?v=original-buttons99"></script><link rel="stylesheet" href="minigame-gallery.css?v=replay-frame438"><script src="minigame-gallery.js?v=audit442"></script><script src="game-gestures.js?v=1"></script><script>if(!bootMinigameReplay())cover();requestAnimationFrame(loop);</script></body></html>

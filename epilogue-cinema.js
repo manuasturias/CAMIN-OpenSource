@@ -291,7 +291,66 @@ function cfEndNotes(step=0){
  const paragraph=app.querySelector('.story-copy>p');if(paragraph)paragraph.innerHTML=texts[step];
 }
 function cfRollingCredits(){
- cfScene('rollingCredits','',()=>{},[['VOLVER A EMPEZAR',cover]],0,'cf-scene cf-rolling-credits');
+ cfScene('rollingCredits','',()=>{},[],0,'cf-scene cf-rolling-credits');
  const roles=['Creación y dirección','Producción ejecutiva','Diseño del videojuego','Diseño de niveles','Diseño de misiones y puzles','Guion y narrativa','Diálogos','Diseño de personajes','Dirección artística','Arte de escenarios','Ilustración y pixel art','Animación de personajes','Cinemáticas','Programación del juego','Programación de físicas y controles','Diseño de interfaz','Experiencia de usuario y accesibilidad','Diseño de sonido','Dirección musical','Integración de audio','Efectos visuales e iluminación','Pruebas y control de calidad','Corrección de errores','Optimización y compatibilidad','Localización y revisión de textos','Publicación y distribución','Comunicación y promoción'];
  app.querySelector('.story-scene').insertAdjacentHTML('afterbegin','<div class="cf-credit-window" aria-label="Créditos del videojuego"><div class="cf-credit-roll"><h1>CAMÍN</h1>'+roles.map(role=>'<section><p>'+role+'</p><strong>Manuel J. Mariño</strong></section>').join('')+'<h2>GRACIAS POR JUGAR</h2><p>¡Nos vemos en el Camín!</p></div></div>');
+ const roll=app.querySelector('.cf-credit-roll');
+ const finish=()=>{
+  if(screen==='special'&&cuadonga9.part==='rollingCredits'&&app.querySelector('.cf-credit-roll')===roll)cfJanoPostCredits();
+ };
+ roll.addEventListener('animationend',event=>{
+  if(event.animationName==='cf-credits-rise'&&event.target===roll)finish();
+ });
+ // When reduced motion disables the animation, keep the full credit duration
+ // and still enter Jano's scene automatically, with no skip control.
+ sceneCue={delay:still.matches?115000:116000,action:finish};
+}
+
+// Jano breaks the fourth wall after the last credit. No new quest or save requirement.
+const cfJanoPostLines=[
+ '¡Que ya se acabó! ¿Qué esperas que salga ahora?',
+ '¿Una monja con traje de cuero?',
+ '¡Vete a emparejar calcetines!',
+ '¿Qué pasa? ¿No tienes casa?',
+ 'Esto no es una película de Marvel. No hay escena poscréditos.',
+ '¿Esperabas que saliera Samuel L. Jackson?',
+ 'Mira que tienes tiempo libre, rapaz.',
+ '¿No tendrás una lavadora que poner?',
+ 'Podías haber hecho el Camín de verdad en todo este tiempo.',
+ '¿Estás esperando que te dé otro trozo de la llave?',
+ '¡Vete a tomar una sidra y déjame en paz!',
+ '¡Que no hay final secreto, pesado!',
+ '¿Quieres desbloquear un logro? Pues toma: «Pesado profesional».',
+ '¡Hasta el cuervo tiene cosas más importantes que hacer!',
+ '¡Vas a gastar el botón de CONTINUAR! ¿Quién lo va a pagar?',
+ '¡Meca, si hasta Pilo se habría marchado ya!',
+ '¿Quieres que te haga un mapa para encontrar la salida?',
+ '¡Como sigas así, te cobro el alquiler de la pantalla!',
+ 'Como vuelvas a pulsar, te mando otra vez a Piedras Blancas.',
+ 'Bueno, tú lo has querido…'
+];
+function cfDrawJanoPostCredits(t,step){
+ const anger=(step+1)/cfJanoPostLines.length,h=cfArtHeight;
+ const top=180-h;
+ cfGradient(0,top,200,h,anger>.68?'#40292e':'#192e3c',anger>.68?'#241e29':'#29434b');
+ // Tighten the portrait and gestures as Jano runs out of patience.
+ const scale=Math.min(5.2+anger*1.2,(h-20)/35,6.45);
+ const y=top+(h-35*scale)/2+3.1*scale;
+ const shake=still.matches||anger<.75?0:Math.sin(t/45)*anger*.55;
+ const gesture=still.matches?0:Math.sin(t/180)*.8;
+ ctx.save();ctx.translate(100+shake,y);ctx.scale(scale,scale);
+ const hands=step<4?{[-1]:[-5.7,26],1:[9,17+gesture]}:step<10?{[-1]:[-5,24],1:[10,13+gesture]}:step<15?{[-1]:[-9,15-gesture],1:[9,15+gesture]}:{[-1]:[-7,21],1:[7,-.5+gesture]};
+ drawPortraitBody(-1,t,{noLegs:true,hands},'#293646',anger>.7?'#d18a70':'#c89173');
+ drawJanoHead(t,anger);
+ avLabel('BATELA',0,17,'#f7eee0',3);
+ line([[0,18.9],[0,23.3]],'#ece7d9',.68);
+ line([[-1.7,20],[1.7,20]],'#ece7d9',.55);
+ line([[-2.3,21.7],[-1.3,23],[0,23.4],[1.5,22.9],[2.3,21.7]],'#ece7d9',.65);
+ ctx.restore();
+}
+function cfJanoPostCredits(step=0){
+ step=Math.max(0,Math.min(cfJanoPostLines.length-1,Number.isInteger(step)?step:0));
+ cfScene('janoPostCredits',cfJanoPostLines[step],t=>cfDrawJanoPostCredits(t,step),[['CONTINUAR',()=>step===cfJanoPostLines.length-1?cover():cfJanoPostCredits(step+1)]],step,'cf-scene cf-jano-post');
+ const heading=app.querySelector('.story-copy h2');heading.textContent='Jano';heading.hidden=false;
+ app.querySelector('.story-copy>p').className='speech';
 }

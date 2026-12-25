@@ -6,7 +6,7 @@ function startMiyaresWalk(save){
  miyaresProgress={time:'14:20',walkStep:save?.walkStep??0};miyaresWalkStart=gameNow()-(save?.walkElapsed??0);miyaresFinalStart=gameNow()-(save?.finalElapsed??0);
  showMiyaresWalkStep(miyaresProgress.walkStep);
 }
-function showMiyaresWalkStep(step){
+function showMiyaresWalkStep(step){globalThis.musicCue?.('miyares');
  miyaresProgress.walkStep=step;
  const speakers=['Pilo','Pilo','Vítor','Jose',''];
  const words=['','Esta ruta se me está haciendo eterna.','Dura más que la que hicimos en el MundoReal™.','Si aguantamos hasta el 2040 ya no moriremos, viviremos eternamente en este juego.',''];
@@ -95,7 +95,7 @@ function drawMiyaresPicnicPortrait(time,id){
  }else{ctx.save();ctx.translate(0,32);ctx.scale(.78,.78);drawMiyaresOpenBackpack(0,0);ctx.restore();drawHand(-9,24,people[3].skin,1,true);drawHand(9,25,people[3].skin,-1,true)}
  ctx.restore();
 }
-function showMiyaresPicnic(step=0){
+function showMiyaresPicnic(step=0){globalThis.musicCue?.('book');
  miyaresProgress={...miyaresProgress,time:'16:00',dialogueStep:step};
  if(step===8){showPoemFourteenIntro(0);return}
  const [id,text]=miyaresPicnicLines[step];
@@ -109,7 +109,7 @@ function drawMiyaresTornBook(time){
   for(let n=0;n<4;n++)line([[-9,-11+n*4],[7,-11+n*4]],'#8e8369',.7);ctx.restore();
  }
 }
-function showBookFourteenEntrance(){showPoemFourteenIntro(0)}
+function showBookFourteenEntrance(){globalThis.musicCue?.('book');showPoemFourteenIntro(0)}
 function saveMiyares(){
  const walking=miyaresProgress.time==='14:20';
  const save=walking?{scenario:'toMiyares',walkStep:miyaresProgress.walkStep,walkElapsed:Math.max(0,gameNow()-miyaresWalkStart),finalElapsed:Math.max(0,gameNow()-miyaresFinalStart)}:{scenario:'miyaresBookIntro',dialogueStep:miyaresProgress.dialogueStep};

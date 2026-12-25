@@ -26,7 +26,7 @@ function resumeLlamesChapter(save){
 }
 // Replace the previously prepared entrance, preserving the existing bedroom dialogue.
 showLlamesMarinoQuizEntrance=showMarinoQuizInstructions;
-function showMarinoQuizInstructions(){
+function showMarinoQuizInstructions(){globalThis.musicCue?.('marino');
  setLlamesChapter('marinoIntro');specialScene('Mariño','Soy el director del documental Camín. Te desafío a calcular el año de las 8 fichas que te voy a mostrar. Al tercer fallo termina la partida; necesitas al menos 6 aciertos.',t=>drawLlamesWalkPortrait(t,0,true),[['EMPEZAR',()=>{nightQuiz={kind:'marino',answers:[]};showNightQuiz('marino')}]],true,'anayo-portrait',180);
 }
 const llamesPhotoCache=new Map();
@@ -54,7 +54,7 @@ function addNightQuizProgress(){
  const progress=document.createElement('ol');progress.className='llames-quiz-progress';progress.setAttribute('aria-label','Progreso de '+(nightQuiz.kind==='marino'?'MariñoQuiz':'PiloQuiz'));
  for(let i=0;i<8;i++){const dot=document.createElement('li'),v=nightQuiz.answers[i];dot.className=v===undefined?'pending':v?'correct':'wrong';dot.textContent=v===undefined?'':v?'✓':'×';dot.setAttribute('aria-label','Pregunta '+(i+1)+': '+(v===undefined?'pendiente':v?'acierto':'fallo'));progress.append(dot)}app.querySelector('.story-scene').append(progress);
 }
-function showNightQuiz(kind){
+function showNightQuiz(kind){globalThis.musicCue?.(kind);
  nightQuiz.kind=kind;setLlamesChapter(kind==='marino'?'marinoQuiz':'piloQuiz');
  if(nightQuiz.answers.filter(x=>!x).length>=3){showNightQuizOver(kind);return}if(nightQuiz.answers.length>=8){kind==='marino'?showMarinoQuizReward():showPiloQuizReward();return}
  const index=nightQuiz.answers.length,options=kind==='marino'?llamesPhotoChoices[index]:piloQuizQuestions[index][1];
@@ -78,7 +78,7 @@ function drawMarinoCamera(t){
  const pulse=t%650;if(pulse<80){rect(0,0,200,180,'rgba(255,255,235,'+(.6*(1-pulse/80))+')')}llamesConfetti(t);
  const count=Math.floor(t/650);if(count!==llamesChapter.flash){llamesChapter.flash=count;playEffect('photo')}
 }
-function showMarinoQuizReward(){
+function showMarinoQuizReward(){globalThis.musicCue?.('marino');
  if(typeof completeMinigame==='function'&&completeMinigame('marino'))return;setLlamesChapter('marinoReward');specialScene('Mariño','Eres increíble, has demostrado tener más memoria que Miguel, que ya es decir. ¡Vamos!',drawMarinoCamera,[['A DORMIR',showMosquitoArrival],['GUARDAR',saveLlamesChapter]],true,'anayo-portrait',180);llamesRewardButtons();playEffect('success')}
 // Adapt the wide bedroom drawings to the phone without cutting off the side beds.
 function drawLlamesWideScene(time,painter,day=false){
@@ -105,7 +105,7 @@ function drawMosquitoArrival(t){
  drawLlamesWideScene(t,()=>drawNightBeds(t,{mobile:true,mosquitoes:true}));
  const buzz=Math.floor(t/700);if(llamesChapter.mosquitoBuzz!==buzz){llamesChapter.mosquitoBuzz=buzz;playEffect('mosquito')}
 }
-function showMosquitoArrival(){
+function showMosquitoArrival(){globalThis.musicCue?.('mosquito');
  setLlamesChapter('mosquitoArrival');llames.windowOpen=true;
  specialScene('','',drawMosquitoArrival,[['HABLAR',()=>showLaserIntro(0)]],false,'anayo-portrait llames-wide-scene',180);const b=app.querySelector('.story-buttons');b.hidden=true;sceneCue={delay:6000,action:()=>b.hidden=false};
 }
@@ -121,15 +121,15 @@ function drawMiguelLaserBed(t,laser=false){
  if(laser){line([[139,110],[149,97],[158,90]],'#2a2930',6);line([[139,110],[149,97],[158,90]],people[1].skin,4.5);rect(153,72,13,22,'#425c65');rect(156,63,7,14,'#89b7b0');rect(153,83,13,3,'#c9b067');drawHand(158,90,people[1].skin,-1,true)}
  rect(0,0,200,180,'rgba(9,15,32,.43)');
 }
-function showLaserIntro(step=0){
+function showLaserIntro(step=0){globalThis.musicCue?.('mosquito');
  setLlamesChapter('laserIntro',step);specialScene('Miguel',step?'Menos mal que traje el cañón láser casero que Jose me fabricó pa mi cumpleaños.':'Jo, Mariño, con la luz del móvil no haces más que atraer mosquitos, y los odio más que a Norman Osborn.',t=>drawMiguelLaserBed(t,step===1),[['HABLAR',()=>step?showLaserInstructions():showLaserIntro(1)]],true,'anayo-portrait',180);
 }
-function showLaserInstructions(){
+function showLaserInstructions(){globalThis.musicCue?.('mosquito');
  setLlamesChapter('laserInstructions');specialScene('Miguel','Mueve el mando semicircular para apuntar y levanta el dedo para disparar. Tienes 100 disparos y 2 minutos para eliminar 28 mosquitos. Si llegan a mi mano, pierdo una vida. ¡Sólo tengo tres!',t=>drawMiguelLaserBed(t,true),[['QUE COMIENCE LA MATANZA',()=>startMosquito15()]],true,'anayo-portrait',180);
 }
-function showMosquito15Clear(){
+function showMosquito15Clear(){globalThis.musicCue?.('mosquito');
  if(typeof completeMinigame==='function'&&completeMinigame('mosquito'))return;setLlamesChapter('laserClear');specialScene('Miguel','',t=>drawLlamesWideScene(t,()=>{drawNightBeds(t)}),[['¡LOS MOSQUITOS HAN CAÍDO!',showMosquito15Reward],['GUARDAR',saveLlamesChapter]],true,'anayo-portrait llames-wide-scene',180)}
-function showMosquito15Reward(){setLlamesChapter('laserReward');specialScene('','¡Genial! Gracias a tu ayuda, nuestros amigos pasarán una buena noche.',t=>drawLlamesWideScene(t,()=>{drawNightBeds(t)}),[['A DORMIR',showLlamesSleep],['GUARDAR',saveLlamesChapter]],false,'anayo-portrait llames-wide-scene',180)}
+function showMosquito15Reward(){globalThis.musicCue?.('mosquito');setLlamesChapter('laserReward');specialScene('','¡Genial! Gracias a tu ayuda, nuestros amigos pasarán una buena noche.',t=>drawLlamesWideScene(t,()=>{drawNightBeds(t)}),[['A DORMIR',showLlamesSleep],['GUARDAR',saveLlamesChapter]],false,'anayo-portrait llames-wide-scene',180)}
 let sleepSawArt;
 
 // x is the horizontal centre and y the top of the effect in scene coordinates.
@@ -157,7 +157,7 @@ function drawLlamesSleepSaw(x,y,width,time){
  ctx.restore();
 }
 
-function showLlamesSleep(){
+function showLlamesSleep(){globalThis.musicCue?.('night');
  if(!sleepSawArt){sleepSawArt=new Image();sleepSawArt.src='noche.svg'}
  setLlamesChapter('sleep');
  specialScene('','',t=>drawLlamesWideScene(t,()=>{
@@ -168,30 +168,43 @@ function showLlamesSleep(){
  }),[['DESPERTAR',()=>showHide16Intro(0)],['GUARDAR',saveLlamesChapter]],false,'anayo-portrait llames-wide-scene',180);
  const b=app.querySelector('.story-buttons');b.hidden=true;sceneCue={delay:10000,action:()=>{playEffect('alarm');llames.night=false;const copy=app.querySelector('.story-copy>p');copy.textContent='';copy.hidden=true;b.hidden=false}};
 }
-function showPiloQuizIntro(step=0){
+function showPiloQuizIntro(step=0){globalThis.musicCue?.('pilo');
  setLlamesChapter('piloIntro',step);specialScene('Pilo',step?'¿Estás preparado?':'Echa el freno, Madaleno, antes de ponernos a caminar te pondré a prueba. Para poder seguir conmigo, debes demostrarme que me conoces bien, que yo no me arrimo a cualquiera.',t=>drawNightQuizPortrait(t,4),step?[['SÍ',showPiloQuizInstructions],['NO',()=>showNightQuizOver('pilo',2)]]:[['VALE',()=>showPiloQuizIntro(1)]],true,'anayo-portrait',180);
 }
-function showPiloQuizInstructions(){setLlamesChapter('piloInstructions');specialScene('Pilo','Alguna gente dice que tengo gustos peculiares, pero no creo que sea para tanto. Te desafío a responder correctamente las 8 preguntas sobre mí. Al tercer fallo termina la partida; necesitas al menos 6 aciertos.',t=>drawNightQuizPortrait(t,4),[['EMPEZAR',()=>{nightQuiz={kind:'pilo',answers:[]};showNightQuiz('pilo')}]],true,'anayo-portrait',180)}
+function showPiloQuizInstructions(){globalThis.musicCue?.('pilo');setLlamesChapter('piloInstructions');specialScene('Pilo','Alguna gente dice que tengo gustos peculiares, pero no creo que sea para tanto. Te desafío a responder correctamente las 8 preguntas sobre mí. Al tercer fallo termina la partida; necesitas al menos 6 aciertos.',t=>drawNightQuizPortrait(t,4),[['EMPEZAR',()=>{nightQuiz={kind:'pilo',answers:[]};showNightQuiz('pilo')}]],true,'anayo-portrait',180)}
 function drawLlamesPiloPushups(t){
  drawLlamesPanorama(t,0,0,800);drawLlamesTendejon(t);const rep=Math.min(10,Math.floor(t/450)),bend=rep<10?(1-Math.cos(t/450*Math.PI*2))*.5:0;
  ctx.save();ctx.translate(66,133+bend*9);ctx.scale(1.65,1.65);
  poly([[-17,0],[-13,-5],[13,-4],[17,1],[9,6],[-15,5]],people[4].skin);poly([[-20,-1],[-13,-4],[-12,6],[-22,6]],people[4].pants);line([[-21,3],[-32,12]],people[4].skin,4);rect(-35,11,8,3,'#3e3932');
  for(const side of [-1,1])line([[10+side*2,3],[15+side*3,9-bend*4],[13+side*4,17-bend*9]],people[4].skin,3);ctx.save();ctx.translate(19,-4);ctx.rotate(.2);drawFace(4,0,people[4].skin,true);ctx.restore();ctx.restore();avLabel(rep+' / 10',155,40,'#f9e3b2',8);llamesConfetti(t);
 }
-function showPiloQuizReward(){
+function showPiloQuizReward(){globalThis.musicCue?.('pilo');
  if(typeof completeMinigame==='function'&&completeMinigame('pilo'))return;
  setLlamesChapter('piloReward');specialScene('Pilo','Guau, me conoces mejor que yo a mí mismo. Eres digno de continuar el viaje. ¡Vamos!',t=>drawLlamesWideScene(t,()=>drawLlamesPiloPushups(t),true),[['A CAMINAR',tryLlamesNextStage],['GUARDAR',saveLlamesChapter]],true,'anayo-portrait llames-wide-scene',180);
  llamesRewardButtons();const b=app.querySelector('.story-buttons').children[0];b.hidden=true;sceneCue={delay:4500,action:()=>b.hidden=false};playEffect('success');
 }
+// Compatibility only: older saves can have reached the morning without the photo.
+// Give them a dedicated photo action instead of crowding the map's interaction bar.
+function showLlamesVolvoRecovery(){
+ Object.assign(llames,{chapterDone:true,hideMode:false,room:'outside',zone:-1,x:71,y:157,dir:-1,night:false});
+ llamesTarget=llamesSelected=llamesChoices=null;llamesCamera=-200;
+ specialScene('Miguel','Antes de seguir, tengo que fotografiar la matrícula del Volvo de la iglesia.',t=>{
+  drawLlamesPanorama(t,0,0,-200);drawLlamesChurchParking(t);figure(1,113,157,.87,-1,false,0,{plain:true,noPack:true});
+ },[['FOTOGRAFIAR MATRÍCULA',photographLlamesVolvo],['GUARDAR',saveLlames]],true,'anayo-portrait volvo-photo',180);
+}
 function tryLlamesNextStage(){
- if(!llames.volvoPlatePhotographed){
-  llames.chapterDone=true;llames.hideMode=false;llames.room='outside';llames.zone=-1;llames.x=108;llames.y=157;llames.night=false;mountLlames();llamesSay('Miguel: Antes de seguir, tengo que acercarme al Volvo de la iglesia y fotografiar su matrícula.');return;
- }
+ if(llames.volvoPlatePhotographed!==true){showLlamesVolvoRecovery();return}
  showLlamesNextStage();
 }
-function showLlamesNextStage(){
- if(!llames.volvoPlatePhotographed){tryLlamesNextStage();return}
+function showLlamesNextStage(){globalThis.musicCue?.('breakfast');
+ if(llames.volvoPlatePhotographed!==true){showLlamesVolvoRecovery();return}
  setLlamesChapter('nextStage');startPuenteWalk();
 }
 const llamesNightMount=mountLlames;
-mountLlames=function(){llamesNightMount();if(llames.chapterDone&&!llames.hideMode){const b=document.createElement('button');b.className='gold big';b.textContent='A CAMINAR';b.onclick=tryLlamesNextStage;app.querySelector('.gamepanel').append(b)}};
+mountLlames=function(){
+ if(llames.chapterDone&&!llames.hideMode){
+  if(llames.volvoPlatePhotographed===true)showLlamesVolvoPhoto();else showLlamesVolvoRecovery();
+  return;
+ }
+ llamesNightMount();
+};

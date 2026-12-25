@@ -21,14 +21,14 @@ function saveJanoChapter(scenario){
   app.querySelector('.save-feedback').textContent='Partida guardada.';
  }catch(error){app.querySelector('.save-feedback').textContent=saveFailureMessage(error)}
 }
-function showPackIntro(step=0){
+function showPackIntro(step=0){globalThis.musicCue?.('pack');
  const lines=[
   'Buenos días, chavales. Yo me tengo que ir ya, que tengo corderada pa desayunar en Mieres y luego parrillada en Candás.',
   'Si queréis que os lleve algo pa Llames, me decís, que me pilla de paso.'
  ];
  statueScene('Jano',lines[step],t=>brecenaClose(5,t,6),[[step?'ACEPTAR':'HABLAR',()=>step?choosePackFriend():showPackIntro(1)]],true);
 }
-function choosePackFriend(){
+function choosePackFriend(){globalThis.musicCue?.('pack');
  specialScene('La propuesta de Jano','¿Quién acepta la propuesta de Jano?',t=>brecenaClose(5,t,6),
   [0,3,2,1,4].map(id=>[brecenaNames[id],()=>packFriendAnswer(id)]),false);
  const buttons=app.querySelector('.story-buttons');buttons.classList.add('pack-faces');
@@ -52,7 +52,7 @@ function packFriendAnswer(id){
  statueScene(brecenaNames[id],replies[id],t=>brecenaClose(id,t,6),
   [[id===4?'PREPARAR MOCHILA':'ELIGE A OTRO',()=>id===4?showPackInstructions():choosePackFriend()]],true);
 }
-function showPackInstructions(step=0){
+function showPackInstructions(step=0){globalThis.musicCue?.('pack');
  statueScene('Pilo',step?'Ayúdame a elegir los cuatro objetos más pesados de mi mochila para dárselos a Jano.':'Tengo que elegir qué quitar de la mochila pa dárselo a Jano y que lo lleve a Llames.',time=>{
   drawBrecenaInterior(9,0,0);
   ctx.save();ctx.translate(100,24);ctx.scale(2.7,2.7);drawBrecenaPortraitLegs(4);drawPortraitBody(4,time,null);drawFace(4,0,people[4].skin,true,false,false,[.4,1.1,.7][Math.floor(time/110)%3]);ctx.restore();
@@ -123,7 +123,7 @@ function setJanoChapterTime(time){
  brecena??={phase:5};
  Object.assign(brecena,{morning:true,night:false,chapterTime:time,gameDate:'2026-07-11'});
 }
-function showPackReward(){
+function showPackReward(){globalThis.musicCue?.('pack');
  if(typeof completeMinigame==='function'&&completeMinigame('pack'))return;
  setJanoChapterTime('10:10');
  playEffect('success');
@@ -148,10 +148,10 @@ function drawTinyBagExchange(time,step){
  drawJano(140,134,2.1,time,false,false,{side:-1,hand:[-16,22],grip:true});
  if(step)drawTinyBag(105,99,1.1);drawHand(140-16*2.1,134+(22-38)*2.1,'#c89173',1,true,2.1);
 }
-function showTinyBagExchange(step){
+function showTinyBagExchange(step){globalThis.musicCue?.('pack');
  statueScene(step?'Jano':'Pilo',step?'De nada, Pilo, pa eso estamos.':'Ahí lo llevas, Jano, muchas gracias por tu ofrecimiento.',t=>drawTinyBagExchange(t,step),[[step?'A LLAMES':'HABLAR',()=>step?showJanoDriveIntro():showTinyBagExchange(1)]],true);
 }
-function showJanoDriveIntro(){
+function showJanoDriveIntro(){globalThis.musicCue?.('drive');
  setJanoChapterTime('10:10');
  statueScene('Jano','Y pa esta 💩 tengo que ir yo ahora a Llames. Eso me pasa por ofreceme… ¡Si es que no aprendo!',time=>{
   rect(0,0,200,180,'#6e8c8d');mountains(200,100,true);

@@ -3,10 +3,10 @@ const descentRunnerX=56;
 const descentObstacleTypes=['rock','bird','bush','branch','droppings','rock','branch','bush','bird','droppings','branch','rock','bird','bush','droppings','branch'];
 let descent;
 
-function showRiverDescent(){
+function showRiverDescent(){globalThis.musicCue?.('descent');
  specialScene('Mariño','Ahora toca lo mejor: la bajada a Niévares. Por el camino haremos una parada para comer, así que me voy a adelantar para buscar un buen lugar y grabar planos.',time=>closePortrait(0,time,true),[['CONTINUAR',showDescentInstructions]]);
 }
-function showDescentInstructions(){
+function showDescentInstructions(){globalThis.musicCue?.('descent');
  specialScene('Mariño','Debes ayudarme a saltar y a agacharme cuando aparezca un obstáculo. Sólo tienes 3 vidas.',time=>closePortrait(0,time,true),[['¡VAMOS!',startRiverDescent]]);
 }
 function startRiverDescent(){
@@ -169,7 +169,7 @@ function showDescentFinish(){
   ctx.restore();
  },[['¡CONSEGUIDO!',showDescentReward]],false,'picnic-scene',picnicArtHeight);
 }
-function showDescentReward(){
+function showDescentReward(){globalThis.musicCue?.('descent');
  specialScene('Mariño','¡Genial! Gracias por tu ayuda. Creo que este será un buen lugar para pararse a comer.',marinoPhotoCelebration(),[['GUARDAR',()=>saveTrailCheckpoint('descentVictory')],['A COMER',showForestPicnic]],true,'bus-prize');
 }
 function marinoPhotoCelebration(){

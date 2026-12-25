@@ -34,7 +34,7 @@ function drawAnayoBoar(x,y,time,dir=1){
  rect(15,-13,1.3,1.3,'#151c22');rect(22,-10,2,2,'#3b2e2b');
  line([[-15,-10],[-20,-13],[-22,-10]],'#45362e',1.1);ctx.restore();
 }
-function showAnayoTransition(){
+function showAnayoTransition(){globalThis.musicCue?.('anayo');
  const duration=8000;
  specialScene('Jose','¡Qué fame tengo! Me comería un jabalí.',time=>{
   const field=ctx.canvas,box=field.getBoundingClientRect();
@@ -86,7 +86,7 @@ function drawAnayoJose(time,bar=false){
  drawFace(2,0,people[2].skin,false,false,false,[.4,1.1,.7,0][Math.floor(time/115)%4]);
  ctx.restore();
 }
-function showAnayoIntro(step=0){
+function showAnayoIntro(step=0){globalThis.musicCue?.('anayo');
  specialScene('Jose',step?'Voy a preguntar en el bar a ver si hay.':'Pues ya estamos en Anayo y tengo antojo de jabalí.',
   time=>drawAnayoJose(time),[[step?'A ZAMPAR':'HABLAR',()=>step?startAnayo():showAnayoIntro(1)]],true,'anayo-portrait',180);
  app.querySelector('.speech').dataset.speaker='2';
@@ -176,6 +176,7 @@ function anayoTap(event){
  const target=anayoSpots().filter(s=>Math.abs(s.x-x)<(s.kind==='object'?17:11)&&y>=s.y-s.height&&y<=s.y+9)
   .sort((a,b)=>Math.hypot(a.x-x,(a.y-y)*.65)-Math.hypot(b.x-x,(b.y-y)*.65))[0];
  if(!target){if(y<128)return;if(x<14){moveAnayo(-1);return}if(x>186){moveAnayo(1);return}}
+ anayo.enterAtriumPending=false;
  anayoSelected=target?.id??null;
  const stand=target?interactionStandPoint(target,anayoSpots(),anayo.x,8,192,140,172):{x:Math.max(8,Math.min(192,x)),y:Math.max(140,Math.min(172,y+6))};anayoTarget={x:anayo.zone*200+stand.x,y:stand.y};
  clearAnayoText();refreshAnayo();
@@ -184,6 +185,7 @@ function moveAnayo(dir){
  if(anayo.berryStage)return;leaveAnayoBerryPose();
  const zone=anayo.zone+dir;
  if(anayoChoices||anayoTarget?.crossing||zone<0||zone>=9)return;
+ anayo.enterAtriumPending=false;
  anayo.dir=dir;anayoSelected=null;
  anayoTarget={x:zone*200+100,y:165,crossing:true};
  clearAnayoText();refreshAnayo();
@@ -212,7 +214,7 @@ function refreshAnayo(){
 }
 function updateAnayoActions(){
  if(anayo.churchInside){updateAnayoChurchActions();return}
- const spot=!anayoTarget&&!anayoChoices?anayoSpots().find(s=>s.id===anayoSelected&&Math.hypot(s.x-anayo.x,s.y-anayo.y)<65):null;
+ const spot=!anayoTarget&&!anayoChoices?(anayoSpots().find(s=>s.id===anayoSelected&&Math.hypot(s.x-anayo.x,s.y-anayo.y)<65)??nearbyMapSpot(anayoSpots(),anayo.x,anayo.y)):null;
  if(spot)anayo.dir=Math.sign(spot.x-anayo.x)||anayo.dir;actionPanel(spot,spot?.kind,interactAnayo);
 }
 function tickAnayo(now,elapsed){
@@ -308,7 +310,7 @@ function drawAnayoJoseHiker(x,y,scale,dir,walk=0,hands=null){
  line([[-8,-23],[-8,23]],'#e5d6b3',.65);line([[0,-3],[0,3]],'#5e4430',2.5);
  drawHand(.5,0,people[2].skin,-1,true);ctx.restore();
 }
-function showHuntThirteenEntrance(){
+function showHuntThirteenEntrance(){globalThis.musicCue?.('hunt');
  if(!anayo.bowReceived||anayo.secondMealFinished||anayo.carryingBoar||anayo.zone!==8||anayoTarget)return;
  showHuntThirteenIntro(0);
 }
@@ -336,13 +338,13 @@ function drawAnayoPepe(time){
  poly([[-2.8,8.5],[0,8],[2.8,8.5],[2.3,9.3],[0,8.9],[-2.4,9.3]],'#3c302c');
  ctx.restore();ctx.restore();
 }
-function showAnayoPepe(step){
+function showAnayoPepe(step){globalThis.musicCue?.('bar');
  const texts=['Buenas tardes, qué le pongo?','Lo siento, el último se lo comieron unos madrileños hace un ratín.','Pero puedes preguntar en casa Ambrosia, que ayer tuvo cazando a ver si le queda algo.'];
  specialScene('Pepe',texts[step],drawAnayoPepe,
   [[step===2?'GRACIAS':'HABLAR',()=>step===0?showAnayoOrder():step===1?showAnayoPepe(2):finishAnayoMission()]],true,'anayo-portrait',180);
  app.querySelector('.story-copy>p').className='speech';
 }
-function showAnayoOrder(){
+function showAnayoOrder(){globalThis.musicCue?.('bar');
  specialScene('Jose','',drawAnayoPepe,[
   ['Quería un jabalí entero pa comer.',()=>showAnayoPepe(1)],
   ['¿Qué cobertura tienen aquí los walkie-talkies?',()=>showAnayoWrongOrder('Pepe: De walkie-talkies no entiendo, pero desde la barra se oye todo el pueblo. ¿Qué quieres comer?')],
@@ -350,7 +352,7 @@ function showAnayoOrder(){
  ],true,'anayo-portrait',180);
  app.querySelector('canvas').setAttribute('aria-label','Pepe, camarero del Bar La Bolera');
 }
-function showAnayoWrongOrder(text){
+function showAnayoWrongOrder(text){globalThis.musicCue?.('bar');
  specialScene('Pepe',text.replace('Pepe: ',''),drawAnayoPepe,[['HABLAR',showAnayoOrder]],true,'anayo-portrait',180);
  app.querySelector('.story-copy>p').className='speech';
 }

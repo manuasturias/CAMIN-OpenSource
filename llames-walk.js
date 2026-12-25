@@ -94,7 +94,7 @@ function drawLlamesWalkPortrait(time,id,bedroom=false){
  if(bedroom)rect(0,0,200,180,'rgba(8,12,25,.23)');
  else rect(0,0,200,180,'rgba(8,15,36,'+(.75*llamesDuskLevel())+')');
 }
-function showLlamesSunset(index){
+function showLlamesSunset(index){globalThis.musicCue?.('night');
  llamesDuskFrom=index===0?0:llamesDuskLevel();llamesDuskTo=index/(llamesSunsetLines.length-1);llamesDuskStart=gameNow();
  llames.sunsetLine=index;llamesTarget=llamesChoices=null;
  const [id,text]=llamesSunsetLines[index],last=index===llamesSunsetLines.length-1;
@@ -128,16 +128,16 @@ function playLlamesThunder(){
  if(typeof soundEnabled==='undefined'||!soundEnabled||!audio||audio.state!=='running')return;
  const buffer=audio.createBuffer(1,audio.sampleRate*1.8,audio.sampleRate),data=buffer.getChannelData(0);let rumble=0;
  for(let i=0;i<data.length;i++){rumble=rumble*.94+(Math.random()*2-1)*.06;data[i]=rumble*Math.pow(1-i/data.length,1.3)*2}
- const source=audio.createBufferSource(),gain=audio.createGain();source.buffer=buffer;gain.gain.value=.5;source.connect(gain).connect(audio.destination);source.start();
+ const source=audio.createBufferSource(),gain=audio.createGain();source.buffer=buffer;gain.gain.value=.5;source.connect(gain).connect(caminBuses.fx);source.start();
 }
 function finishLlamesWalk(){llames.phase=3;llames.walkStage='complete';llames.night=true;llames.hintUsed=false;playEffect('success');showLlamesMarinoQuizIntro(0)}
 const llamesMarinoQuizLines=['Ye muy pronto pa dormir ahora.','Voy a enseñaros unas fotos, ¿vale?','Tenéis que acertar de qué año son.','Pa Miguel esto estará chupao, ¿jugamos?'];
-function showLlamesMarinoQuizIntro(index=0){
+function showLlamesMarinoQuizIntro(index=0){globalThis.musicCue?.('marino');
  llames.quizIntro=index;
  specialScene('Mariño',llamesMarinoQuizLines[index],time=>drawLlamesWalkPortrait(time,0,true),index===3?[['SÍ',showLlamesMarinoQuizEntrance],['NO',showLlamesMarinoQuizOver]]:[['HABLA',()=>showLlamesMarinoQuizIntro(index+1)]],true,'anayo-portrait',180);
  app.querySelector('p').dataset.speaker='0';
 }
-function showLlamesMarinoQuizEntrance(){
+function showLlamesMarinoQuizEntrance(){globalThis.musicCue?.('marino');
  llames.quizPending=true;
  specialScene('MariñoQuiz','Las fotos y las reglas de MariñoQuiz estarán disponibles en la próxima actualización.',time=>drawLlamesWalkPortrait(time,0,true),[['GUARDAR',saveLlames],['VOLVER A LA HABITACIÓN',mountLlames]],true,'anayo-portrait',180);
 }

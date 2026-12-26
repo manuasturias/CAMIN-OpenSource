@@ -285,7 +285,7 @@ function cfMansionGarden(h,t){
 function cfEndNotes(step=0){
  const texts=[
  'Entre el 10 y el 12 de julio de 2026, cinco amigos recorrieron el Camín a Cuadonga. Todos los personajes y lugares que aparecen en esta historia son reales, y los hechos de aquellos tres días sucedieron tal y como se cuentan.',
- 'Los sucesos del año 2088 proceden de los archivos <strong>MA/CR-28, VI/TR-64, JO/PR-64, MI/MA-88 y PI/VI-88</strong> de la <em>Time Variance Authority</em>. Todos ellos quedaron registrados en la <strong>Sagrada Línea Temporal del Universo 616</strong>.'
+ 'Los sucesos del año 2088 proceden de los archivos <strong>MA/CR-28, VI/TR-64, JO/PR-64, MI/ME-88 y PI/VI-88</strong> de la <em>Time Variance Authority</em>. Todos ellos quedaron registrados en la <strong>Sagrada Línea Temporal del Universo 616</strong>.'
  ];
  cfScene('endNotes',texts[step].replace(/<[^>]*>/g,''),()=>{},[['FIN',()=>step===0?cfEndNotes(1):cfRollingCredits()]],step,'cf-scene cf-end-notes');
  const paragraph=app.querySelector('.story-copy>p');if(paragraph)paragraph.innerHTML=texts[step];
